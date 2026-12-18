@@ -150,6 +150,17 @@ assert.strictEqual(domErrors.length, 0, 'site/index.html khởi chạy không l�
 assert.strictEqual(doc.querySelectorAll('[data-week-card]').length, 4, 'Hiển thị đủ 4 tuần trên lộ trình');
 assert.strictEqual(doc.querySelectorAll('.barem-row').length, 19, 'Hiển thị đủ 19 tiêu chí Barem 5/5');
 
+// Kiểm tra Tab Trước Tuần 1 (Hướng dẫn mẫu)
+const navTabs = Array.from(doc.querySelectorAll('nav.tab-nav [data-tab]'));
+assert.strictEqual(navTabs[0].id, 'tab-guide', 'Tab Trước Tuần 1 nằm đầu tiên trước tab Lộ trình 4 tuần');
+assert.strictEqual(navTabs[1].id, 'tab-roadmap', 'Tab Lộ trình 4 tuần đứng ngay sau tab Hướng dẫn mẫu');
+assert.strictEqual(doc.querySelectorAll('#section-guide [data-guide-step]').length, 7, 'Hướng dẫn mẫu có đủ 7 bước chi tiết');
+assert.ok(doc.querySelectorAll('#section-guide [data-copy-guide]').length >= 6, 'Có ít nhất 6 nút Copy lệnh/code mẫu');
+doc.getElementById('tab-guide').click();
+assert.strictEqual(doc.getElementById('section-guide').hidden, false, 'Click tab-guide hiển thị #section-guide');
+assert.strictEqual(doc.getElementById('section-roadmap').hidden, true, 'Click tab-guide ẩn #section-roadmap');
+doc.getElementById('tab-roadmap').click();
+
 // Tương tác 1: Tick checkbox tuần 1 -> cập nhật % & weeksRemaining
 const firstTask = doc.querySelector('input[data-task-id="w1t1"]');
 firstTask.checked = true;
