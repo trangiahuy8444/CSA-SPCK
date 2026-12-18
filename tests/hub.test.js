@@ -203,6 +203,10 @@ assert.strictEqual(doc.getElementById('tab-ai'), null, 'Không còn tab Prompt A
 assert.strictEqual(doc.getElementById('section-ai'), null, 'Không còn section Prompt AI tách riêng');
 assert.strictEqual(doc.getElementById('studentDriveLink').hidden, true, 'Link thư mục Drive ở header ẩn trước khi tải hồ sơ');
 assert.strictEqual(doc.getElementById('historyDriveLink').hidden, true, 'Link thư mục Drive ở tab Hồ sơ ẩn trước khi tải hồ sơ');
+assert.strictEqual(doc.getElementById('studentName').getAttribute('list'), 'studentNameList', 'Ô nhập tên có gắn datalist gợi ý tên học sinh');
+assert.ok(doc.getElementById('studentNameList'), 'Tồn tại datalist #studentNameList');
+assert.strictEqual(typeof dom.window.fetchStudentList, 'function', 'Có hàm fetchStudentList tải danh sách học sinh');
+assert.strictEqual(typeof dom.window.isKnownStudentName, 'function', 'Có hàm isKnownStudentName kiểm tra tên học sinh đã có hồ sơ');
 assert.ok(doc.querySelector('#section-guide [data-prompt-text="p0"]'), 'Tuần 0 có Prompt AI nhúng ngay trong hướng dẫn');
 assert.ok(doc.querySelector('[data-week-card="w1"] [data-prompt-text="p1a"]'), 'Tuần 1 mặc định hiển thị Prompt hiểu dữ liệu & gợi ý câu hỏi thống kê');
 doc.querySelector('[data-w1-prompt-tab="p1"]').click();

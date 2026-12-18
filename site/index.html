@@ -875,7 +875,8 @@ footer.site-footer {
         <div class="profile-field">
           <label for="studentName">👤 Họ và tên học sinh (dùng để tải/lưu hồ sơ)</label>
           <div class="profile-input-row">
-            <input id="studentName" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="off" />
+            <input id="studentName" type="text" list="studentNameList" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="off" />
+            <datalist id="studentNameList"></datalist>
             <button type="button" id="btnLoadStudent" class="btn primary" style="white-space:nowrap">Tải / Tạo hồ sơ</button>
           </div>
         </div>
@@ -1887,6 +1888,9 @@ if st.button("Du doan"):
     let CLOUD = {
       loadedStudentKey: '',
       studentFolderUrl: '',
+      knownStudents: [],
+      loadSeq: 0,
+      autoLoadTimer: null,
       latestVersion: '',
       updatedAt: '',
       dirty: false,
@@ -2021,6 +2025,9 @@ if st.button("Du doan"):
       if (!isCloudConfigured()) {
         throw new Error('Chưa cấu hình URL Google Apps Script (DEFAULT_CLOUD_API). Dữ liệu vẫn được lưu an toàn trên trình duyệt!');
       }
+      if (typeof fetch !== 'function') {
+        throw new Error('Môi trường hiện tại không hỗ trợ fetch.');
+      }
       const res = await fetch(DEFAULT_CLOUD_API, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2033,27 +2040,57 @@ if st.button("Du doan"):
       return json;
     }
 
-    async function loadStudentFromCloud() {
+    function renderStudentDatalist() {
+      const dl = $('studentNameList');
+      if (!dl) return;
+      dl.innerHTML = (CLOUD.knownStudents || []).map((nm) => `<option value="${esc(nm)}"></option>`).join('');
+    }
+
+    function isKnownStudentName(rawName) {
+      const target = normalizeKey(rawName, ' ').toLowerCase();
+      if (!target) return false;
+      return (CLOUD.knownStudents || []).some((nm) => normalizeKey(nm, ' ').toLowerCase() === target);
+    }
+
+    async function fetchStudentList() {
+      if (!isCloudConfigured() || typeof fetch !== 'function') return;
+      try {
+        const res = await postCloud({ action: 'list_students' });
+        if (Array.isArray(res.students)) {
+          CLOUD.knownStudents = res.students;
+          renderStudentDatalist();
+        }
+      } catch (e) {}
+    }
+
+    async function loadStudentFromCloud(opts) {
+      const isSilent = !!(opts && opts.silent === true);
       const name = String($('studentName').value || S.f.studentName || '').trim();
       if (name.length < 2) {
-        showToast('Em hãy nhập Họ và tên đầy đủ (tối thiểu 2 ký tự).');
+        if (!isSilent) showToast('Em hãy nhập Họ và tên đầy đủ (tối thiểu 2 ký tự).');
         return;
       }
       S.f.studentName = name;
       saveLocal(false);
       if (!isCloudConfigured()) {
-        showToast('Đang chạy chế độ cục bộ (chưa gắn Apps Script URL).');
+        if (!isSilent) showToast('Đang chạy chế độ cục bộ (chưa gắn Apps Script URL).');
         return;
       }
+      const seq = ++CLOUD.loadSeq;
       const btn = $('btnLoadStudent');
-      btn.disabled = true;
-      btn.textContent = 'Đang tải...';
+      if (btn) { btn.disabled = true; btn.textContent = 'Đang tải...'; }
       try {
         const res = await postCloud({ action: 'load_student', studentName: name });
+        if (seq !== CLOUD.loadSeq) return;
         if (res.state) {
           S = mergeState(res.state);
           S.f.studentName = res.studentName || name;
           saveLocal(false);
+        }
+        const normResName = normalizeKey(res.studentName || name, ' ').toLowerCase();
+        if (normResName && !isKnownStudentName(normResName)) {
+          CLOUD.knownStudents = CLOUD.knownStudents.concat([normResName]);
+          renderStudentDatalist();
         }
         CLOUD.loadedStudentKey = res.studentKey || '';
         CLOUD.studentFolderUrl = res.studentFolderUrl || CLOUD.studentFolderUrl || '';
@@ -2062,14 +2099,20 @@ if st.button("Du doan"):
         CLOUD.versions = Array.isArray(res.versions) ? res.versions : [];
         CLOUD.filesByWeek = res.filesByWeek || { 'tuan-1': [], 'tuan-2': [], 'tuan-3': [], 'tuan-4': [] };
         CLOUD.dirty = false;
+        const note = $('cloudNoteText');
+        if (note) note.innerHTML = '💾 Tự động đồng bộ hồ sơ <b>' + esc(S.f.studentName) + '</b> với Google Drive của thầy/cô.';
         syncHeaderInputs();
         renderAll();
-        showToast(res.created ? ('Đã tạo hồ sơ Drive mới cho ' + S.f.studentName) : ('Đã tải hồ sơ ' + CLOUD.latestVersion + ' từ Drive!'));
+        if (!isSilent) {
+          showToast(res.created ? ('Đã tạo hồ sơ Drive mới cho ' + S.f.studentName) : ('Đã tải hồ sơ ' + CLOUD.latestVersion + ' từ Drive!'));
+        }
       } catch (e) {
-        showToast(e.message || 'Không tải được hồ sơ từ Drive.');
+        if (!isSilent) showToast(e.message || 'Không tải được hồ sơ từ Drive.');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Tải / Tạo hồ sơ';
+        if (seq === CLOUD.loadSeq && btn) {
+          btn.disabled = false;
+          btn.textContent = 'Tải / Tạo hồ sơ';
+        }
       }
     }
 
@@ -2687,6 +2730,15 @@ if st.button("Du doan"):
     });
 
     document.addEventListener('change', (ev) => {
+      if (ev.target && ev.target.id === 'studentName') {
+        const val = ev.target.value;
+        const key = normalizeKey(val, '-').toLowerCase();
+        if (isCloudConfigured() && isKnownStudentName(val) && key && key !== CLOUD.loadedStudentKey) {
+          clearTimeout(CLOUD.autoLoadTimer);
+          loadStudentFromCloud({ silent: false });
+        }
+        return;
+      }
       const cb = ev.target.closest('input[data-task-id]');
       if (cb) {
         S.tasks[cb.dataset.taskId] = cb.checked;
@@ -2720,6 +2772,18 @@ if st.button("Du doan"):
         saveLocal(true);
         renderFolderTree();
         updateInlinePrompts();
+        clearTimeout(CLOUD.autoLoadTimer);
+        if (isCloudConfigured()) {
+          const key = normalizeKey(el.value, '-').toLowerCase();
+          if (isKnownStudentName(el.value)) {
+            if (key && key !== CLOUD.loadedStudentKey) {
+              CLOUD.autoLoadTimer = setTimeout(() => loadStudentFromCloud({ silent: false }), 500);
+            }
+          } else if (el.value.trim().length >= 2) {
+            const note = $('cloudNoteText');
+            if (note) note.innerHTML = '💡 Chưa thấy hồ sơ cũ cho tên này — bấm <b>Enter</b> hoặc nút <b>Tải / Tạo hồ sơ</b> để tạo thư mục mới trên Drive.';
+          }
+        }
         return;
       }
       if (el.id === 'projectName') {
@@ -2854,6 +2918,10 @@ if st.button("Du doan"):
     syncHeaderInputs();
     renderAll();
     enhanceVscodeBlocks();
+    fetchStudentList();
+    if (isCloudConfigured() && String(S.f.studentName || '').trim().length >= 2) {
+      loadStudentFromCloud({ silent: true });
+    }
   </script>
 </body>
 </html>
