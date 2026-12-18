@@ -212,7 +212,7 @@ code {
   margin-bottom: 24px;
 }
 .tab-btn {
-  flex: 1; min-width: 145px; border: 0; border-radius: 12px;
+  flex: 1 1 150px; border: 0; border-radius: 12px;
   padding: 11px 14px; font-size: 13.5px; font-weight: 700;
   color: #475569; background: transparent;
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -409,8 +409,9 @@ code {
   background: linear-gradient(135deg, #4f46e5, #2563eb);
   color: #fff; border-radius: 22px; padding: 22px 24px;
   box-shadow: var(--shadow); margin-bottom: 20px;
-  display: flex; gap: 16px; align-items: flex-start;
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;
 }
+.banner-ai > div:not(.banner-ai-icon) { min-width: 0; flex: 1; }
 .banner-ai-icon {
   width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.18);
   display: grid; place-items: center; font-size: 24px; flex: none;
@@ -579,13 +580,16 @@ footer.site-footer {
 }
 .guide-banner-title { font-size: 14.5px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
 .guide-banner-sub { font-size: 12.5px; color: #475569; }
-.guide-steps { display: grid; gap: 18px; }
+.guide-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .guide-step-card {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: 22px;
   box-shadow: var(--shadow);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 .guide-step-head {
   display: flex;
@@ -610,12 +614,15 @@ footer.site-footer {
 .guide-step-head h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--ink); }
 .guide-step-head small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; margin-top: 2px; }
 .guide-os-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0; }
+.guide-os-grid > * { min-width: 0; }
 .guide-code-wrap {
   border: 1px solid #1e293b;
   border-radius: 14px;
   overflow: hidden;
   background: #0f172a;
   margin: 10px 0;
+  min-width: 0;
+  max-width: 100%;
 }
 .guide-code-bar {
   display: flex;
@@ -636,6 +643,8 @@ footer.site-footer {
   line-height: 1.6;
   overflow-x: auto;
   white-space: pre;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .guide-tip {
   border-left: 4px solid #f59e0b;
@@ -789,17 +798,16 @@ footer.site-footer {
       <div class="banner-ai" style="background:linear-gradient(135deg,#0f766e,#2563eb)">
         <div class="banner-ai-icon">🧭</div>
         <div>
-          <h2>Trước Tuần 1: Hướng dẫn làm dự án mẫu từ A–Z (Streamlit + ML)</h2>
+          <h2>Trước Tuần 1: Hướng dẫn chuẩn bị dự án SPCK &amp; ghép vào Streamlit</h2>
           <p>
-            Làm theo đúng <strong>7 bước chuẩn</strong> dưới đây bằng bộ dữ liệu mẫu <em>Ads Revenue &amp; ROAS Analytics</em> (<code>raw_data.csv</code>). Sau khi chạy thông suốt một lần, em chỉ việc thay bằng file <code>.csv</code> đề tài của mình cho các Tuần 1–4!
+            Các buổi trước (Buổi 2–8), em đã thực hành làm sạch dữ liệu, vẽ biểu đồ và chạy mô hình hồi quy <strong>đơn biến &amp; đa biến</strong> trên Notebook rồi. Phần này hướng dẫn <strong>5 bước chuẩn</strong> để dựng cây thư mục cuối khóa, cài môi trường, xuất file <code>model.pkl</code> và bỏ vào khung <strong>Streamlit</strong>.
           </p>
           <div class="banner-tags">
-            <span>📁 Tạo thư mục chuẩn</span>
-            <span>🐍 Cài .venv</span>
-            <span>📓 EDA Notebook</span>
-            <span>📊 4 Biểu đồ</span>
-            <span>🤖 LinearRegression &amp; model.pkl</span>
-            <span>🚀 Chạy Streamlit</span>
+            <span>📁 Cây thư mục SPCK</span>
+            <span>🐍 .venv &amp; requirements.txt</span>
+            <span>📦 Xuất model.pkl</span>
+            <span>🚀 Khung Streamlit</span>
+            <span>📊 Sẵn sàng Tuần 1</span>
           </div>
         </div>
       </div>
@@ -810,32 +818,51 @@ footer.site-footer {
           <div class="guide-step-head">
             <div class="guide-step-num">1</div>
             <div>
-              <h3>Tạo thư mục dự án chuẩn &amp; đưa dữ liệu gốc vào <code>data/</code></h3>
-              <small>Chuẩn bị cấu trúc ngay từ ngày đầu để không rối file khi nộp Lab10–Lab12 và SPCK_Final</small>
+              <h3>Tạo cây thư mục chuẩn dùng xuyên suốt cho Sản phẩm cuối khóa</h3>
+              <small>Dùng chung cấu trúc này từ Tuần 1 đến lúc bảo vệ cuối khóa để không bị thiếu hay lạc file</small>
             </div>
           </div>
-          <p>Mở Terminal (macOS/Linux) hoặc PowerShell (Windows) tại nơi lưu bài, chạy lệnh tạo toàn bộ thư mục con chuẩn:</p>
+          <p>Tạo thư mục dự án theo đúng cây thư mục chuẩn bên dưới (thay <code>[HoTen]_[TenDeTai]</code> bằng tên của em):</p>
+          <div class="guide-code-wrap">
+            <div class="guide-code-bar">
+              <span>📁 Cây thư mục chuẩn SPCK (dùng cho cả khóa)</span>
+              <button type="button" class="btn outline small" data-copy-guide="gCode1Tree">📋 Copy</button>
+            </div>
+            <pre id="gCode1Tree">CSA_SPCK_[HoTen]_[TenDeTai]/
+├── data/
+│   ├── raw_data.csv           # Dữ liệu gốc (.csv) em thu thập
+│   └── clean_data.csv         # Dữ liệu sau làm sạch &amp; biến đổi (xuất từ Notebook)
+├── notebooks/
+│   └── eda_and_model.ipynb    # Notebook EDA, đơn biến/đa biến &amp; xuất model.pkl
+├── slides/
+│   └── SPCK_Presentation.pdf  # Slide thuyết trình Data Story (Tuần 4)
+├── app.py                     # Khung web Streamlit nạp clean_data.csv &amp; model.pkl
+├── model.pkl                  # Mô hình đã huấn luyện được đóng gói bằng joblib
+├── requirements.txt           # Danh sách thư viện Python cần cài
+└── README.md                  # Mô tả đề tài &amp; hướng dẫn chạy</pre>
+          </div>
+          <p>Mở Terminal (macOS/Linux) hoặc PowerShell (Windows) tại nơi lưu bài và chạy lệnh tạo nhanh bộ thư mục:</p>
           <div class="guide-os-grid">
             <div class="guide-code-wrap">
               <div class="guide-code-bar">
                 <span>🍎 macOS / Linux (Terminal)</span>
                 <button type="button" class="btn outline small" data-copy-guide="gCode1Mac">📋 Copy</button>
               </div>
-              <pre id="gCode1Mac">mkdir -p CSA_SPCK_Mau_Chuan/data CSA_SPCK_Mau_Chuan/notebooks CSA_SPCK_Mau_Chuan/slides
-cd CSA_SPCK_Mau_Chuan</pre>
+              <pre id="gCode1Mac">mkdir -p CSA_SPCK_DuAn/data CSA_SPCK_DuAn/notebooks CSA_SPCK_DuAn/slides
+cd CSA_SPCK_DuAn</pre>
             </div>
             <div class="guide-code-wrap">
               <div class="guide-code-bar">
                 <span>🪟 Windows (PowerShell)</span>
                 <button type="button" class="btn outline small" data-copy-guide="gCode1Win">📋 Copy</button>
               </div>
-              <pre id="gCode1Win">New-Item -ItemType Directory -Force -Path CSA_SPCK_Mau_Chuan\data, CSA_SPCK_Mau_Chuan\notebooks, CSA_SPCK_Mau_Chuan\slides
-cd CSA_SPCK_Mau_Chuan</pre>
+              <pre id="gCode1Win">mkdir CSA_SPCK_DuAn\data, CSA_SPCK_DuAn\notebooks, CSA_SPCK_DuAn\slides
+cd CSA_SPCK_DuAn</pre>
             </div>
           </div>
           <ul class="guide-list">
-            <li>Chép file dữ liệu gốc (ví dụ <code>ads_data_full.csv</code> hoặc dataset em tìm được) vào thư mục <code>data/</code> và đổi tên thành <code>data/raw_data.csv</code>.</li>
-            <li>Mở thư mục <code>CSA_SPCK_Mau_Chuan</code> bằng <strong>VS Code</strong> (<code>File → Open Folder...</code>).</li>
+            <li>Chép file <code>.csv</code> dữ liệu gốc vào thư mục <code>data/</code> và đổi tên thành <code>data/raw_data.csv</code>.</li>
+            <li>Mở thư mục dự án bằng <strong>VS Code</strong> (<code>File → Open Folder...</code>).</li>
           </ul>
         </article>
 
@@ -845,24 +872,24 @@ cd CSA_SPCK_Mau_Chuan</pre>
             <div class="guide-step-num">2</div>
             <div>
               <h3>Tạo file <code>requirements.txt</code>, môi trường ảo <code>.venv</code> &amp; cài thư viện</h3>
-              <small>Giúp code chạy ổn định trên mọi máy, không bị xung đột phiên bản Python</small>
+              <small>Chỉ liệt kê tên thư viện (không cần ghi số phiên bản) để máy nào cũng cài được bản tương thích</small>
             </div>
           </div>
-          <p>Tạo file <code>requirements.txt</code> ở thư mục gốc với nội dung chuẩn dưới đây:</p>
+          <p>Tạo file <code>requirements.txt</code> ở thư mục gốc dự án với nội dung:</p>
           <div class="guide-code-wrap">
             <div class="guide-code-bar">
               <span>📄 requirements.txt</span>
               <button type="button" class="btn outline small" data-copy-guide="gCode2Req">📋 Copy</button>
             </div>
-            <pre id="gCode2Req">streamlit>=1.35.0
-pandas>=2.0.0
-numpy>=1.24.0
-matplotlib>=3.7.0
-seaborn>=0.13.0
-scikit-learn>=1.3.0
-joblib>=1.3.0</pre>
+            <pre id="gCode2Req">streamlit
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+joblib</pre>
           </div>
-          <p>Sau đó tạo, kích hoạt môi trường ảo <code>.venv</code> và cài toàn bộ thư viện:</p>
+          <p>Tiếp theo, tạo, kích hoạt môi trường ảo <code>.venv</code> và cài toàn bộ thư viện:</p>
           <div class="guide-os-grid">
             <div class="guide-code-wrap">
               <div class="guide-code-bar">
@@ -885,8 +912,8 @@ pip install -r requirements.txt</pre>
           </div>
           <div class="guide-tip">
             <strong>💡 Mẹo xử lý lỗi hay gặp:</strong><br>
-            • Nếu Windows báo lỗi đỏ <code>running scripts is disabled</code> khi kích hoạt <code>.venv</code>, hãy chạy lệnh: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> rồi kích hoạt lại.<br>
-            • Trong VS Code, bấm <code>Ctrl/Cmd + Shift + P</code> → chọn <strong>Python: Select Interpreter</strong> → trỏ đúng vào <code>.venv</code> để chạy Notebook và Streamlit không báo thiếu thư viện.
+            • Nếu Windows báo lỗi đỏ <code>running scripts is disabled</code> khi kích hoạt <code>.venv</code>, hãy chạy: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> rồi kích hoạt lại.<br>
+            • Trong VS Code, bấm <code>Ctrl/Cmd + Shift + P</code> → chọn <strong>Python: Select Interpreter</strong> → chọn đúng <code>.venv</code>.
           </div>
         </article>
 
@@ -895,49 +922,56 @@ pip install -r requirements.txt</pre>
           <div class="guide-step-head">
             <div class="guide-step-num">3</div>
             <div>
-              <h3>Notebook <code>notebooks/eda_and_model.ipynb</code>: Đọc, Làm sạch &amp; Biến đổi dữ liệu</h3>
-              <small>Đáp ứng tiêu chí Barem b3 (làm sạch), b4 (tạo cột mới), b5 (loc, groupby, sort_values) và b19 (.ipynb)</small>
+              <h3>Từ Notebook (Đơn biến / Đa biến đã học) → Đóng gói thành <code>model.pkl</code></h3>
+              <small>Em giữ nguyên các bước làm sạch, EDA &amp; train LinearRegression như Buổi 7–8, chỉ thêm đoạn đóng gói ở cuối Notebook</small>
             </div>
           </div>
-          <p>Tạo file <code>notebooks/eda_and_model.ipynb</code> và chạy đoạn code kiểm tra, làm sạch, tạo 2 cột mới <code>ROAS</code> và <code>Budget_Tier</code>:</p>
+          <p>Sau khi chạy xong phần làm sạch (<code>df_clean</code>), vẽ biểu đồ và huấn luyện mô hình hồi quy tuyến tính (<strong>đơn biến</strong> 1 biến ở Buổi 7 hoặc <strong>đa biến</strong> nhiều biến ở Buổi 8), em thêm <strong>1 cell cuối cùng</strong> vào <code>notebooks/eda_and_model.ipynb</code> để xuất <code>clean_data.csv</code> và đóng gói thành <code>model.pkl</code>:</p>
           <div class="guide-code-wrap">
             <div class="guide-code-bar">
-              <span>📓 Cell 1–3: Làm sạch &amp; Biến đổi dữ liệu</span>
-              <button type="button" class="btn outline small" data-copy-guide="gCode3">📋 Copy</button>
+              <span>📦 Cell cuối Notebook: Xuất clean_data.csv &amp; đóng gói model.pkl</span>
+              <button type="button" class="btn outline small" data-copy-guide="gCode3Pack">📋 Copy</button>
             </div>
-            <pre id="gCode3">import joblib
+            <pre id="gCode3Pack">import joblib
 import numpy as np
-import pandas as pd
+from sklearn.metrics import mean_squared_error, r2_score
 
-df_raw = pd.read_csv("../data/raw_data.csv")
-print("Kích thước gốc:", df_raw.shape)
-print("Thiếu:", df_raw.isna().sum().to_dict(), "| Trùng:", df_raw.duplicated().sum())
+# 1. Lưu dữ liệu sạch để Streamlit vẽ bảng &amp; biểu đồ
+df_clean.to_csv("../data/clean_data.csv", index=False)
 
-# 1. Làm sạch: lọc trùng, ép kiểu số, bỏ dòng thiếu hoặc chi phí <= 0
-df_clean = df_raw.drop_duplicates().copy()
-num_cols = ["Advertising Cost (USD)", "Sales Revenue (USD)", "Social Media Engagements", "Website Traffic"]
-for col in num_cols:
-    df_clean[col] = pd.to_numeric(df_clean[col], errors="coerce")
-df_clean = df_clean.dropna(subset=num_cols)
-df_clean = df_clean[df_clean["Advertising Cost (USD)"] &gt; 0].reset_index(drop=True)
+# 2. Tính lại các chỉ số đánh giá (dùng chung cho cả Đơn biến lẫn Đa biến)
+# Lưu ý: FEATURES là list tên cột X (vd: ["Advertising Cost (USD)"] hoặc nhiều cột)
+#        TARGET là tên cột y (vd: "Sales Revenue (USD)")
+metrics = {
+    "r2_train": round(float(r2_score(y_train, model.predict(X_train))), 4),
+    "r2_test": round(float(r2_score(y_test, model.predict(X_test))), 4),
+    "mse_test": round(float(mean_squared_error(y_test, model.predict(X_test))), 2),
+}
+metrics["rmse_test"] = round(float(np.sqrt(metrics["mse_test"])), 2)
 
-# 2. Biến đổi dữ liệu (Data Transformation): tạo cột ROAS &amp; Budget_Tier
-df_clean["ROAS"] = df_clean["Sales Revenue (USD)"] / df_clean["Advertising Cost (USD)"]
-df_clean["Budget_Tier"] = pd.cut(
-    df_clean["Advertising Cost (USD)"],
-    bins=[0, 400, 750, np.inf],
-    labels=["Thấp (&lt;400$)", "Trung bình (400-750$)", "Cao (&gt;750$)"]
-)
+# 3. Lưu min/max/mean của từng biến X để Streamlit tự tạo ô nhập liệu phù hợp
+feature_stats = {
+    col: {
+        "min": float(X[col].min()),
+        "max": float(X[col].max()),
+        "mean": float(X[col].mean()),
+    }
+    for col in FEATURES
+}
 
-# 3. Lọc (loc), Nhóm (groupby) &amp; Sắp xếp (sort_values)
-high_roas = df_clean.loc[df_clean["ROAS"] &gt;= 7.0].sort_values("ROAS", ascending=False)
-tier_summary = (
-    df_clean.groupby("Budget_Tier", observed=False)
-    .agg(So_CD=("Sales Revenue (USD)", "count"), Doanh_Thu_TB=("Sales Revenue (USD)", "mean"), ROAS_TB=("ROAS", "mean"))
-    .sort_values("ROAS_TB", ascending=False)
-    .round(2)
-)
-print(tier_summary)</pre>
+# 4. Đóng gói toàn bộ vào 1 file model.pkl duy nhất
+bundle = {
+    "model": model,
+    "features": FEATURES,
+    "target": TARGET,
+    "metrics": metrics,
+    "feature_stats": feature_stats,
+}
+joblib.dump(bundle, "../model.pkl")
+print("Đã đóng gói xong ../model.pkl! Metrics:", metrics)</pre>
+          </div>
+          <div class="callout ok" style="margin-top:10px">
+            <strong>✅ Mẹo kiểm tra nhanh:</strong> Chạy thử <code>test_bundle = joblib.load("../model.pkl")</code> — nếu không báo lỗi và in ra đúng <code>test_bundle["features"]</code> là file <code>model.pkl</code> đã sẵn sàng đưa lên Streamlit!
           </div>
         </article>
 
@@ -946,37 +980,106 @@ print(tier_summary)</pre>
           <div class="guide-step-head">
             <div class="guide-step-num">4</div>
             <div>
-              <h3>Trực quan hóa 4 biểu đồ EDA trả lời câu hỏi thống kê</h3>
-              <small>Đáp ứng tiêu chí Barem b6 (tối thiểu 2 biểu đồ phù hợp) &amp; phát hiện insight</small>
+              <h3>Tạo khung Streamlit (<code>app.py</code>) &amp; bỏ <code>model.pkl</code> vào để dự đoán</h3>
+              <small>Khung chuẩn 4 tab tự đọc <code>bundle["features"]</code> — bỏ model đơn biến hay đa biến vào đều chạy được ngay</small>
             </div>
           </div>
-          <p>Thêm cell tiếp theo trong Notebook để vẽ 4 biểu đồ (Histogram, Scatter + Regplot, Barplot ROAS, Correlation Heatmap):</p>
+          <p>Tạo file <code>app.py</code> ở thư mục gốc dự án với khung chuẩn sau đây (có sẵn hàm nạp <code>clean_data.csv</code> và <code>model.pkl</code>):</p>
           <div class="guide-code-wrap">
             <div class="guide-code-bar">
-              <span>📊 Cell 4: 4 Biểu đồ trực quan hóa</span>
-              <button type="button" class="btn outline small" data-copy-guide="gCode4">📋 Copy</button>
+              <span>🚀 app.py (Khung Streamlit chuẩn nạp model.pkl)</span>
+              <button type="button" class="btn outline small" data-copy-guide="gCode4App">📋 Copy</button>
             </div>
-            <pre id="gCode4">import matplotlib.pyplot as plt
+            <pre id="gCode4App">from pathlib import Path
+import joblib
+import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
+import streamlit as st
 
-fig, axes = plt.subplots(2, 2, figsize=(13, 9))
-sns.histplot(df_clean["Sales Revenue (USD)"], kde=True, color="#2563eb", ax=axes[0, 0])
-axes[0, 0].set_title("1. Phân phối Doanh thu (Sales Revenue USD)")
+BASE_DIR = Path(__file__).resolve().parent
+st.set_page_config(page_title="CSA SPCK - Dashboard &amp; ML", page_icon="📊", layout="wide")
 
-sns.regplot(data=df_clean, x="Advertising Cost (USD)", y="Sales Revenue (USD)", color="#4f46e5", ax=axes[0, 1])
-axes[0, 1].set_title("2. Chi phí Quảng cáo vs Doanh thu")
+@st.cache_data
+def load_data():
+    return pd.read_csv(BASE_DIR / "data" / "clean_data.csv")
 
-sns.barplot(data=df_clean, x="Budget_Tier", y="ROAS", hue="Budget_Tier", estimator="mean", errorbar=None, palette="Blues_d", legend=False, ax=axes[1, 0])
-axes[1, 0].set_title("3. Hiệu quả ROAS trung bình theo Nhóm ngân sách")
+@st.cache_resource
+def load_model_bundle():
+    return joblib.load(BASE_DIR / "model.pkl")
 
-corr_cols = ["Advertising Cost (USD)", "Sales Revenue (USD)", "Social Media Engagements", "Website Traffic", "ROAS"]
-sns.heatmap(df_clean[corr_cols].corr(), annot=True, fmt=".2f", cmap="coolwarm", ax=axes[1, 1])
-axes[1, 1].set_title("4. Ma trận tương quan")
-plt.tight_layout()
-plt.show()</pre>
+df = load_data()
+bundle = load_model_bundle()
+model = bundle["model"]
+FEATURES = bundle["features"]
+TARGET = bundle["target"]
+METRICS = bundle["metrics"]
+STATS = bundle["feature_stats"]
+
+st.title("📊 Sản phẩm cuối khóa CSA – Phân tích &amp; Dự đoán")
+st.sidebar.header("⚙️ Thông tin dữ liệu")
+st.sidebar.info(f"Số dòng sạch: {len(df)} | Số biến X: {len(FEATURES)}")
+
+tab1, tab2, tab3, tab4 = st.tabs([
+    "1. Tổng quan",
+    "2. Dữ liệu &amp; Biểu đồ",
+    "3. Dự đoán từ model.pkl",
+    "4. Kết luận",
+])
+
+with tab1:
+    st.subheader("🎯 Problem Statement &amp; Chỉ số chính")
+    st.write("Ghi ngắn gọn vấn đề thực tế và 3–4 câu hỏi thống kê của em tại đây.")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Số mẫu dữ liệu", len(df))
+    c2.metric("Số cột", df.shape[1])
+    c3.metric(f"TB {TARGET}", f"{df[TARGET].mean():,.2f}")
+
+with tab2:
+    st.subheader("📈 Khám phá dữ liệu (EDA)")
+    st.dataframe(df.head(10), use_container_width=True)
+    num_cols = df.select_dtypes(include="number").columns.tolist()
+    x_col = st.selectbox("Chọn biến X để vẽ biểu đồ tương quan", FEATURES)
+    fig, ax = plt.subplots(figsize=(6, 3.5))
+    sns.regplot(data=df, x=x_col, y=TARGET, ax=ax)
+    ax.set_title(f"{TARGET} theo {x_col}")
+    st.pyplot(fig)
+
+with tab3:
+    st.subheader("🤖 Mô hình từ model.pkl &amp; Dự đoán trực tiếp")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("R² (Train)", f"{METRICS['r2_train']:.4f}")
+    m2.metric("R² (Test)", f"{METRICS['r2_test']:.4f}")
+    m3.metric("MSE (Test)", f"{METRICS['mse_test']:,.2f}")
+    m4.metric("RMSE (Test)", f"{METRICS['rmse_test']:,.2f}")
+
+    st.markdown("**Nhập giá trị đầu vào để mô hình dự đoán:**")
+    cols = st.columns(len(FEATURES))
+    user_input = {}
+    for idx, feat in enumerate(FEATURES):
+        s = STATS[feat]
+        user_input[feat] = cols[idx].number_input(
+            feat,
+            min_value=0.0,
+            max_value=float(round(s["max"] * 1.5, 2)),
+            value=float(round(s["mean"], 2)),
+        )
+
+    X_new = pd.DataFrame([user_input])
+    y_pred = float(model.predict(X_new)[0])
+    st.success(f"🔮 Kết quả dự đoán **{TARGET}**: **{y_pred:,.2f}**")
+
+with tab4:
+    st.subheader("💡 Kết luận &amp; Tự đánh giá")
+    st.text_area("Ghi chú bài học rút ra sau phản biện BGK")</pre>
           </div>
-          <div class="callout ok" style="margin-top:10px">
-            <strong>📌 Insight mẫu rút ra:</strong> Nhóm ngân sách <code>Thấp (&lt;400$)</code> đạt ROAS trung bình cao nhất (<code>8.10x</code>), trong khi nhóm <code>Cao (&gt;750$)</code> có doanh thu lớn nhưng ROAS giảm dần (<code>6.63x</code>).
+          <p>Chạy lệnh sau trong Terminal (đã kích hoạt <code>.venv</code>) để xem ứng dụng trên trình duyệt:</p>
+          <div class="guide-code-wrap">
+            <div class="guide-code-bar">
+              <span>▶️ Khởi chạy Streamlit</span>
+              <button type="button" class="btn outline small" data-copy-guide="gCode4Run">📋 Copy</button>
+            </div>
+            <pre id="gCode4Run">streamlit run app.py</pre>
           </div>
         </article>
 
@@ -985,132 +1088,18 @@ plt.show()</pre>
           <div class="guide-step-head">
             <div class="guide-step-num">5</div>
             <div>
-              <h3>Chia Train/Test, huấn luyện <code>LinearRegression</code> &amp; lưu <code>clean_data.csv</code> + <code>model.pkl</code></h3>
-              <small>Đáp ứng tiêu chí Barem b7 (Linear Regression) và b8 (Train/Test &amp; đánh giá R², MSE, RMSE)</small>
-            </div>
-          </div>
-          <p>Chạy cell cuối trong Notebook để chia <code>80/20</code>, đánh giá mô hình và xuất file cho Streamlit dùng lại:</p>
-          <div class="guide-code-wrap">
-            <div class="guide-code-bar">
-              <span>🤖 Cell 5: Train/Test, Đánh giá &amp; Xuất model.pkl</span>
-              <button type="button" class="btn outline small" data-copy-guide="gCode5">📋 Copy</button>
-            </div>
-            <pre id="gCode5">from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_squared_error, r2_score
-from sklearn.model_selection import train_test_split
-
-FEATURES = ["Advertising Cost (USD)", "Social Media Engagements", "Website Traffic"]
-TARGET = "Sales Revenue (USD)"
-X, y = df_clean[FEATURES], df_clean[TARGET]
-
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-model = LinearRegression().fit(X_train, y_train)
-
-r2_train = float(r2_score(y_train, model.predict(X_train)))
-r2_test = float(r2_score(y_test, model.predict(X_test)))
-mse_test = float(mean_squared_error(y_test, model.predict(X_test)))
-rmse_test = float(np.sqrt(mse_test))
-
-metrics = {
-    "r2_train": round(r2_train, 4), "r2_test": round(r2_test, 4),
-    "mse_test": round(mse_test, 2), "rmse_test": round(rmse_test, 2),
-    "train_size": int(len(X_train)), "test_size": int(len(X_test)),
-}
-print("Metrics:", metrics)
-
-df_clean.to_csv("../data/clean_data.csv", index=False)
-feature_stats = {c: {"min": float(X[c].min()), "max": float(X[c].max()), "mean": float(X[c].mean())} for c in FEATURES}
-joblib.dump({"model": model, "features": FEATURES, "target": TARGET, "metrics": metrics, "feature_stats": feature_stats}, "../model.pkl")</pre>
-          </div>
-          <div class="callout" style="margin-top:10px">
-            <strong>📊 Kết quả chuẩn kiểm chứng:</strong> <code>R² Train = 0.9922</code> · <code>R² Test = 0.9676</code> · <code>MSE = 57,528.25</code> · <code>RMSE = $239.85</code> (độ lệch nhỏ ~2.5% giữa Train và Test nên chưa bị Overfitting nặng).
-          </div>
-        </article>
-
-        <!-- Bước 6 -->
-        <article class="guide-step-card" data-guide-step="6">
-          <div class="guide-step-head">
-            <div class="guide-step-num">6</div>
-            <div>
-              <h3>Xây dựng ứng dụng <code>app.py</code> (4 Tab Data Story) &amp; Chạy thử Streamlit</h3>
-              <small>Đáp ứng Barem b11 (<code>@st.cache_data</code>, <code>@st.cache_resource</code>, <code>st.metric</code>, <code>joblib</code>) và b18 (Giao diện thẩm mỹ)</small>
-            </div>
-          </div>
-          <p>Tạo file <code>app.py</code> ở thư mục gốc dự án (khung chuẩn 4 tab khớp mạch Data Story):</p>
-          <div class="guide-code-wrap">
-            <div class="guide-code-bar">
-              <span>🚀 app.py (Khung chuẩn Streamlit 4 Tab)</span>
-              <button type="button" class="btn outline small" data-copy-guide="gCode6App">📋 Copy</button>
-            </div>
-            <pre id="gCode6App">from pathlib import Path
-import joblib, matplotlib.pyplot as plt, pandas as pd, seaborn as sns, streamlit as st
-
-BASE_DIR = Path(__file__).resolve().parent
-st.set_page_config(page_title="CSA SPCK - Ads Revenue Dashboard", page_icon="📊", layout="wide")
-
-@st.cache_data
-def load_data():
-    return pd.read_csv(BASE_DIR / "data" / "clean_data.csv")
-
-@st.cache_resource
-def load_bundle():
-    return joblib.load(BASE_DIR / "model.pkl")
-
-df = load_data()
-bundle = load_bundle()
-
-st.title("📊 Phân tích Hiệu quả Quảng cáo &amp; Dự đoán Doanh thu")
-tiers = st.sidebar.multiselect("Lọc nhóm ngân sách", ["Thấp (&lt;400$)", "Trung bình (400-750$)", "Cao (&gt;750$)"], default=["Thấp (&lt;400$)", "Trung bình (400-750$)", "Cao (&gt;750$)"])
-df_view = df[df["Budget_Tier"].isin(tiers)] if tiers else df
-
-t1, t2, t3, t4 = st.tabs(["1. Tổng quan", "2. EDA &amp; Groupby", "3. ML &amp; Dự đoán", "4. Kết luận"])
-with t1:
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Số chiến dịch", len(df_view))
-    c2.metric("Doanh thu TB", f"${df_view['Sales Revenue (USD)'].mean():,.1f}")
-    c3.metric("Chi phí QC TB", f"${df_view['Advertising Cost (USD)'].mean():,.1f}")
-    c4.metric("ROAS TB", f"{df_view['ROAS'].mean():.2f}x")
-with t2:
-    st.dataframe(df_view.groupby("Budget_Tier", observed=False)[["Advertising Cost (USD)", "Sales Revenue (USD)", "ROAS"]].mean().round(2), use_container_width=True)
-    fig, ax = plt.subplots(figsize=(6, 3.5))
-    sns.regplot(data=df_view, x="Advertising Cost (USD)", y="Sales Revenue (USD)", ax=ax)
-    st.pyplot(fig)
-with t3:
-    m = bundle["metrics"]
-    st.write(f"R² Train: **{m['r2_train']}** | R² Test: **{m['r2_test']}** | RMSE: **${m['rmse_test']}**")
-    vals = {f: st.slider(f, float(bundle["feature_stats"][f]["min"]*0.5), float(bundle["feature_stats"][f]["max"]*1.5), float(round(bundle["feature_stats"][f]["mean"], 0))) for f in bundle["features"]}
-    pred = float(bundle["model"].predict(pd.DataFrame([vals]))[0])
-    st.success(f"Doanh thu dự đoán: **${pred:,.2f}**")
-with t4:
-    st.text_area("Tự đánh giá sau góp ý BGK")</pre>
-          </div>
-          <p>Chạy lệnh sau trong Terminal (đã kích hoạt <code>.venv</code>) để mở web tại <code>http://localhost:8501</code>:</p>
-          <div class="guide-code-wrap">
-            <div class="guide-code-bar">
-              <span>▶️ Lệnh khởi chạy Streamlit</span>
-              <button type="button" class="btn outline small" data-copy-guide="gCode6Run">📋 Copy</button>
-            </div>
-            <pre id="gCode6Run">streamlit run app.py</pre>
-          </div>
-        </article>
-
-        <!-- Bước 7 -->
-        <article class="guide-step-card" data-guide-step="7">
-          <div class="guide-step-head">
-            <div class="guide-step-num">7</div>
-            <div>
-              <h3>Đóng gói <code>README.md</code>, Slide Data Story &amp; Sang Tuần 1 làm đề tài riêng</h3>
-              <small>Hoàn tất trước khi bắt đầu buổi 10 (Tuần 1)</small>
+              <h3>Hoàn thiện <code>README.md</code>, Slide Data Story &amp; Chuyển sang Tuần 1</h3>
+              <small>Chốt đầy đủ thư mục chuẩn trước khi bắt đầu làm đề tài riêng của em</small>
             </div>
           </div>
           <ul class="guide-list">
-            <li>Viết <code>README.md</code> ghi rõ: Problem Statement, 4 câu hỏi thống kê, lệnh chạy <code>streamlit run app.py</code> và ý nghĩa từng cột dữ liệu.</li>
-            <li>Chuẩn bị slide theo mạch 4 hồi (Vấn đề → Dữ liệu chứng minh → Demo Streamlit → Kết luận) và xuất <code>slides/SPCK_Presentation.pdf</code>.</li>
-            <li>Chạy kiểm tra toàn bộ ứng dụng một lượt, mở tab <strong>Tự chấm Barem 5/5</strong> để rà đủ 19 tiêu chí.</li>
+            <li>Ghi vào <code>README.md</code>: Problem Statement, 4 câu hỏi thống kê và lệnh chạy <code>streamlit run app.py</code>.</li>
+            <li>Chuẩn bị slide 4 hồi (Vấn đề → Dữ liệu chứng minh → Demo Streamlit → Kết luận) lưu thành <code>slides/SPCK_Presentation.pdf</code>.</li>
+            <li>Mở tab <strong>Tự chấm Barem 5/5</strong> để đối chiếu đủ 19 tiêu chí chấm điểm.</li>
           </ul>
           <div class="actions" style="margin-top:14px">
-            <button type="button" class="btn primary" data-tab="roadmap">🗓️ Đã hiểu quy trình — Bắt đầu Tuần 1 ngay</button>
-            <button type="button" class="btn outline" data-tab="folder">📁 Xem cây thư mục chuẩn</button>
+            <button type="button" class="btn primary" data-tab="roadmap">🗓️ Đã nắm quy trình — Vào Tuần 1 ngay</button>
+            <button type="button" class="btn outline" data-tab="barem">📊 Xem Barem 5/5</button>
           </div>
         </article>
       </div>
@@ -1120,8 +1109,8 @@ with t4:
     <section id="section-roadmap" class="tab-section">
       <div class="guide-banner">
         <div>
-          <div class="guide-banner-title">🧭 Trước Tuần 1: Chưa biết bắt đầu từ đâu với Streamlit?</div>
-          <div class="guide-banner-sub">Xem ngay hướng dẫn 7 bước chi tiết từ lúc tạo thư mục, cài <code>.venv</code>, làm sạch trên Notebook, xuất <code>model.pkl</code> đến chạy <code>app.py</code>.</div>
+          <div class="guide-banner-title">🧭 Trước Tuần 1: Hướng dẫn tạo thư mục, đóng gói <code>model.pkl</code> &amp; khung Streamlit</div>
+          <div class="guide-banner-sub">Xem hướng dẫn 5 bước chi tiết từ tạo cây thư mục SPCK, cài <code>.venv</code>, xuất <code>model.pkl</code> từ bài đơn biến/đa biến đến chạy <code>app.py</code>.</div>
         </div>
         <button type="button" class="btn primary small" data-tab="guide">Mở hướng dẫn từng bước →</button>
       </div>

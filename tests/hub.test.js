@@ -155,8 +155,11 @@ assert.strictEqual(doc.querySelectorAll('.barem-row').length, 19, 'Hiển thị 
 const navTabs = Array.from(doc.querySelectorAll('nav.tab-nav [data-tab]'));
 assert.strictEqual(navTabs[0].id, 'tab-guide', 'Tab Trước Tuần 1 nằm đầu tiên trước tab Lộ trình 4 tuần');
 assert.strictEqual(navTabs[1].id, 'tab-roadmap', 'Tab Lộ trình 4 tuần đứng ngay sau tab Hướng dẫn mẫu');
-assert.strictEqual(doc.querySelectorAll('#section-guide [data-guide-step]').length, 7, 'Hướng dẫn mẫu có đủ 7 bước chi tiết');
+assert.strictEqual(doc.querySelectorAll('#section-guide [data-guide-step]').length, 5, 'Hướng dẫn mẫu có đủ 5 bước chi tiết');
 assert.ok(doc.querySelectorAll('#section-guide [data-copy-guide]').length >= 6, 'Có ít nhất 6 nút Copy lệnh/code mẫu');
+assert.ok(!doc.getElementById('gCode2Req').textContent.includes('>='), 'requirements.txt không ghi số phiên bản');
+const guideText = doc.getElementById('section-guide').textContent;
+assert.ok(guideText.includes('CSA_SPCK_[HoTen]_[TenDeTai]/') && guideText.includes('model.pkl') && guideText.includes('joblib.dump') && guideText.includes('joblib.load'), 'Hướng dẫn có cây thư mục SPCK, đóng gói model.pkl và nạp vào Streamlit');
 doc.getElementById('tab-guide').click();
 assert.strictEqual(doc.getElementById('section-guide').hidden, false, 'Click tab-guide hiển thị #section-guide');
 assert.strictEqual(doc.getElementById('section-roadmap').hidden, true, 'Click tab-guide ẩn #section-roadmap');

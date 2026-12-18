@@ -202,7 +202,7 @@ code {
   margin-bottom: 24px;
 }
 .tab-btn {
-  flex: 1; min-width: 145px; border: 0; border-radius: 12px;
+  flex: 1 1 150px; border: 0; border-radius: 12px;
   padding: 11px 14px; font-size: 13.5px; font-weight: 700;
   color: #475569; background: transparent;
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -399,8 +399,9 @@ code {
   background: linear-gradient(135deg, #4f46e5, #2563eb);
   color: #fff; border-radius: 22px; padding: 22px 24px;
   box-shadow: var(--shadow); margin-bottom: 20px;
-  display: flex; gap: 16px; align-items: flex-start;
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;
 }
+.banner-ai > div:not(.banner-ai-icon) { min-width: 0; flex: 1; }
 .banner-ai-icon {
   width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.18);
   display: grid; place-items: center; font-size: 24px; flex: none;
@@ -569,13 +570,16 @@ footer.site-footer {
 }
 .guide-banner-title { font-size: 14.5px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
 .guide-banner-sub { font-size: 12.5px; color: #475569; }
-.guide-steps { display: grid; gap: 18px; }
+.guide-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .guide-step-card {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: 22px;
   box-shadow: var(--shadow);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 .guide-step-head {
   display: flex;
@@ -600,12 +604,15 @@ footer.site-footer {
 .guide-step-head h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--ink); }
 .guide-step-head small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; margin-top: 2px; }
 .guide-os-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0; }
+.guide-os-grid > * { min-width: 0; }
 .guide-code-wrap {
   border: 1px solid #1e293b;
   border-radius: 14px;
   overflow: hidden;
   background: #0f172a;
   margin: 10px 0;
+  min-width: 0;
+  max-width: 100%;
 }
 .guide-code-bar {
   display: flex;
@@ -626,6 +633,8 @@ footer.site-footer {
   line-height: 1.6;
   overflow-x: auto;
   white-space: pre;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .guide-tip {
   border-left: 4px solid #f59e0b;
