@@ -194,10 +194,42 @@ b10Good.click();
 assert.strictEqual(doc.getElementById('headerBaremScore').textContent, '0.50', 'Header cập nhật điểm Barem 0.50');
 assert.strictEqual(doc.getElementById('baremTotalScore').textContent, '0.50', 'Tab Barem cập nhật điểm 0.50');
 
+// Kiểm tra không còn tab AI đứng riêng & Prompt AI nhúng đúng từng tuần 0–4
+assert.strictEqual(doc.getElementById('tab-ai'), null, 'Không còn tab Prompt AI tách riêng');
+assert.strictEqual(doc.getElementById('section-ai'), null, 'Không còn section Prompt AI tách riêng');
+assert.ok(doc.querySelector('#section-guide [data-prompt-text="p0"]'), 'Tuần 0 có Prompt AI nhúng ngay trong hướng dẫn');
+assert.ok(doc.querySelector('[data-week-card="w1"] [data-prompt-text="p1"]'), 'Tuần 1 có Prompt AI riêng');
+assert.ok(doc.querySelector('[data-week-card="w2"] [data-prompt-text="p2"]'), 'Tuần 2 có Prompt AI riêng');
+assert.ok(doc.querySelector('[data-week-card="w3"] [data-prompt-text="p3"]'), 'Tuần 3 có Prompt AI mô hình ML');
+assert.ok(doc.querySelector('[data-week-card="w4"] [data-prompt-text="p5"]'), 'Tuần 4 có Prompt AI Data Story & BGK');
+doc.querySelector('[data-w3-prompt-tab="p4"]').click();
+assert.ok(doc.querySelector('[data-week-card="w3"] [data-prompt-text="p4"]'), 'Tuần 3 chuyển được sang Prompt sửa lỗi & Streamlit Doc');
+doc.querySelector('[data-w3-prompt-tab="p3"]').click();
+
+// Kiểm tra Prompt thích ứng live khi học sinh nhập dữ liệu từng tuần
+const w1Prob = doc.querySelector('[data-wk="w1"][data-field="problem"]');
+w1Prob.value = 'Học sinh thiếu ngủ ảnh hưởng điểm số';
+w1Prob.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+assert.ok(doc.querySelector('[data-prompt-text="p1"]').textContent.includes('Học sinh thiếu ngủ ảnh hưởng điểm số'), 'Prompt Tuần 1 thích ứng live theo Problem Statement');
+
+const w3Feat = doc.querySelector('[data-wk="w3"][data-field="mlFeatures"]');
+w3Feat.value = 'X = [GioHoc, GioNgu], y = DiemThi';
+w3Feat.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+const w3R2 = doc.querySelector('[data-wk="w3"][data-field="r2Score"]');
+w3R2.value = '0.85';
+w3R2.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+const p3Live = doc.querySelector('[data-prompt-text="p3"]').textContent;
+assert.ok(p3Live.includes('GioHoc, GioNgu') && p3Live.includes('0.85'), 'Prompt Tuần 3 thích ứng live theo biến X/y và R2');
+
+const w4Story = doc.querySelector('[data-wk="w4"][data-field="dataStory"]');
+w4Story.value = 'Mở đầu bằng khảo sát 200 bạn cùng lớp';
+w4Story.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+assert.ok(doc.querySelector('[data-prompt-text="p5"]').textContent.includes('Mở đầu bằng khảo sát 200 bạn cùng lớp'), 'Prompt Tuần 4 thích ứng live theo Data Story');
+
 // Tương tác 3: Chuyển tab -> tab mới hiện, tab cũ ẩn
-doc.getElementById('tab-ai').click();
-assert.strictEqual(doc.getElementById('section-ai').hidden, false, 'Tab Prompt AI hiển thị khi click');
-assert.strictEqual(doc.getElementById('section-roadmap').hidden, true, 'Tab Lộ trình ẩn khi chuyển sang AI');
+doc.getElementById('tab-barem').click();
+assert.strictEqual(doc.getElementById('section-barem').hidden, false, 'Tab Tự chấm Barem hiển thị khi click');
+assert.strictEqual(doc.getElementById('section-roadmap').hidden, true, 'Tab Lộ trình ẩn khi chuyển sang Barem');
 
 // Tương tác 4: Nhập tên & tên đề tài -> lưu localStorage
 const stuInput = doc.getElementById('studentName');
