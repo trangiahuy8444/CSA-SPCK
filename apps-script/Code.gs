@@ -5,6 +5,7 @@
  */
 
 var ROOT_FOLDER_NAME = 'CSA_SPCK_Submissions';
+var TARGET_ROOT_FOLDER_ID = '17QLUqcmsLwJ1stkDYEU4sQl1X6H-nr8G';
 var REPORT_FOLDER_NAME = 'BaoCao_PhuHuynh';
 var SHEET_NAME = 'Tracking_Master';
 var REPORT_HEADER_ROW = 5;
@@ -222,13 +223,18 @@ var WEEK_SPECS = {
 
 function setupProject() {
   var props = PropertiesService.getScriptProperties();
-  var rootFolder = findOrCreateFolder_(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
+  var rootFolder = TARGET_ROOT_FOLDER_ID
+    ? DriveApp.getFolderById(TARGET_ROOT_FOLDER_ID)
+    : findOrCreateFolder_(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
   findOrCreateFolder_(rootFolder, REPORT_FOLDER_NAME);
 
   var ss = null;
   var existingSheetId = props.getProperty('SHEET_ID');
   if (existingSheetId) {
-    try { ss = SpreadsheetApp.openById(existingSheetId); } catch (e) { ss = null; }
+    try {
+      ss = SpreadsheetApp.openById(existingSheetId);
+      try { DriveApp.getFileById(ss.getId()).moveTo(rootFolder); } catch (mvErr) {}
+    } catch (e) { ss = null; }
   }
   if (!ss) {
     var files = rootFolder.getFilesByName(SHEET_NAME);
@@ -237,8 +243,10 @@ function setupProject() {
     } else {
       ss = SpreadsheetApp.create(SHEET_NAME);
       var sheetFile = DriveApp.getFileById(ss.getId());
-      rootFolder.addFile(sheetFile);
-      DriveApp.getRootFolder().removeFile(sheetFile);
+      try { sheetFile.moveTo(rootFolder); } catch (mvErr2) {
+        rootFolder.addFile(sheetFile);
+        DriveApp.getRootFolder().removeFile(sheetFile);
+      }
     }
   }
 

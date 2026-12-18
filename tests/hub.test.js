@@ -22,6 +22,7 @@ vm.runInContext(gsCode, gsCtx);
 
 assert.ok(!gsCode.includes('.setContent('), 'Code.gs không dùng setContent để ghi đè file');
 assert.ok(gsCode.includes("ROOT_FOLDER_NAME = 'CSA_SPCK_Submissions'"), 'Code.gs dùng thư mục CSA_SPCK_Submissions');
+assert.ok(gsCode.includes("TARGET_ROOT_FOLDER_ID = '17QLUqcmsLwJ1stkDYEU4sQl1X6H-nr8G'"), 'Code.gs trỏ đúng folder lớp trên Drive');
 assert.ok(!/^\s*(folderUrl|viewUrl)\s*:/m.test(gsCode), 'Code.gs không trả về folderUrl/viewUrl cho trình duyệt HS');
 assert.ok(gsCode.includes('var initState = { f: { studentName: info.studentName } };'), 'Code.gs luôn khởi tạo hồ sơ mới sạch');
 

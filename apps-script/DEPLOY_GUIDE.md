@@ -31,6 +31,7 @@ Hệ thống chạy trực tiếp trên Google Drive của giáo viên qua **Goo
 
 ## Khi cập nhật code `Code.gs` về sau
 
-1. Dán code mới vào `Code.gs` → Lưu (`Cmd/Ctrl + S`). *(Không cần chạy lại `setupProject()`, dữ liệu cũ giữ nguyên.)*
-2. Nếu quên mã giáo viên: chọn hàm **`xemHoacTaoMaGiaoVien`** → **Chạy (Run)** để xem lại `TEACHER_KEY`.
-3. Bấm **Triển khai (Deploy)** → **Quản lý các mục triển khai (Manage deployments)** → bấm **Chỉnh sửa** → ở mục **Phiên bản (Version)** chọn **Phiên bản mới (New version)** → **Triển khai** để giữ nguyên Web App URL cũ.
+1. Dán code mới vào `Code.gs` → Lưu (`Cmd/Ctrl + S`).
+2. Nếu thay đổi `TARGET_ROOT_FOLDER_ID` (thư mục gốc lưu bài), chọn hàm **`setupProject`** → **Chạy (Run)** để cập nhật `ROOT_FOLDER_ID` mới (và di chuyển `Tracking_Master` vào đúng thư mục lớp, giữ nguyên `TEACHER_KEY` cũ). Nếu không đổi thư mục gốc thì không cần chạy lại `setupProject()`.
+3. Nếu quên mã giáo viên: chọn hàm **`xemHoacTaoMaGiaoVien`** → **Chạy (Run)** để xem lại `TEACHER_KEY`.
+4. Bấm **Triển khai (Deploy)** → **Quản lý các mục triển khai (Manage deployments)** → bấm **Chỉnh sửa** → ở mục **Phiên bản (Version)** chọn **Phiên bản mới (New version)** → **Triển khai** để giữ nguyên Web App URL cũ.
