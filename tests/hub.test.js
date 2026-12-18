@@ -126,9 +126,11 @@ stCustom.weeks.w3.r2Score = '0.81';
 stCustom.weeks.w3.mseScore = '11.4';
 const tree = pCtx.buildFolderTree(stCustom);
 assert.ok(tree.startsWith('CSA_SPCK_NguyenMinhAnh_Du_doan_diem_thi/'), 'Cấu trúc thư mục cá nhân hóa theo tên HS & đề tài');
-assert.strictEqual(pCtx.PROMPTS_META.length, 6, 'Có đủ 6 prompt AI phủ từ Tuần 0 đến Tuần 4');
+assert.strictEqual(pCtx.PROMPTS_META.length, 7, 'Có đủ 7 prompt AI phủ từ Tuần 0 đến Tuần 4');
 const pr0 = pCtx.buildDynamicPrompt('p0', stCustom);
 assert.ok(pr0.includes('Dự đoán điểm thi') && pr0.includes('model.pkl'), 'Prompt Tuần 0 chèn tên đề tài và nhắc model.pkl');
+const pr1a = pCtx.buildDynamicPrompt('p1a', stCustom);
+assert.ok(pr1a.includes('Kaggle Students (1000 dòng)') && pr1a.includes('câu hỏi thống kê'), 'Prompt p1a Tuần 1 giải thích dữ liệu & gợi ý câu hỏi thống kê');
 const pr1 = pCtx.buildDynamicPrompt('p1', stCustom);
 assert.ok(pr1.includes('Dự đoán điểm thi'), 'Prompt Tuần 1 chèn tên đề tài');
 const pr3 = pCtx.buildDynamicPrompt('p3', stCustom);
@@ -198,7 +200,9 @@ assert.strictEqual(doc.getElementById('baremTotalScore').textContent, '0.50', 'T
 assert.strictEqual(doc.getElementById('tab-ai'), null, 'Không còn tab Prompt AI tách riêng');
 assert.strictEqual(doc.getElementById('section-ai'), null, 'Không còn section Prompt AI tách riêng');
 assert.ok(doc.querySelector('#section-guide [data-prompt-text="p0"]'), 'Tuần 0 có Prompt AI nhúng ngay trong hướng dẫn');
-assert.ok(doc.querySelector('[data-week-card="w1"] [data-prompt-text="p1"]'), 'Tuần 1 có Prompt AI riêng');
+assert.ok(doc.querySelector('[data-week-card="w1"] [data-prompt-text="p1a"]'), 'Tuần 1 mặc định hiển thị Prompt hiểu dữ liệu & gợi ý câu hỏi thống kê');
+doc.querySelector('[data-w1-prompt-tab="p1"]').click();
+assert.ok(doc.querySelector('[data-week-card="w1"] [data-prompt-text="p1"]'), 'Tuần 1 chuyển được sang Prompt chốt Problem Statement');
 assert.ok(doc.querySelector('[data-week-card="w2"] [data-prompt-text="p2"]'), 'Tuần 2 có Prompt AI riêng');
 assert.ok(doc.querySelector('[data-week-card="w3"] [data-prompt-text="p3"]'), 'Tuần 3 có Prompt AI mô hình ML');
 assert.ok(doc.querySelector('[data-week-card="w4"] [data-prompt-text="p5"]'), 'Tuần 4 có Prompt AI Data Story & BGK');
@@ -207,10 +211,15 @@ assert.ok(doc.querySelector('[data-week-card="w3"] [data-prompt-text="p4"]'), 'T
 doc.querySelector('[data-w3-prompt-tab="p3"]').click();
 
 // Kiểm tra Prompt thích ứng live khi học sinh nhập dữ liệu từng tuần
+const w1Src = doc.querySelector('[data-wk="w1"][data-field="dataSource"]');
+w1Src.value = 'Khảo sát thói quen ngủ (500 dòng, 6 cột)';
+w1Src.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
 const w1Prob = doc.querySelector('[data-wk="w1"][data-field="problem"]');
 w1Prob.value = 'Học sinh thiếu ngủ ảnh hưởng điểm số';
 w1Prob.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-assert.ok(doc.querySelector('[data-prompt-text="p1"]').textContent.includes('Học sinh thiếu ngủ ảnh hưởng điểm số'), 'Prompt Tuần 1 thích ứng live theo Problem Statement');
+assert.ok(doc.querySelector('[data-prompt-text="p1"]').textContent.includes('Học sinh thiếu ngủ ảnh hưởng điểm số'), 'Prompt Tuần 1 (p1) thích ứng live theo Problem Statement');
+doc.querySelector('[data-w1-prompt-tab="p1a"]').click();
+assert.ok(doc.querySelector('[data-prompt-text="p1a"]').textContent.includes('Khảo sát thói quen ngủ (500 dòng, 6 cột)'), 'Prompt Tuần 1 (p1a) thích ứng live theo nguồn dữ liệu');
 
 const w3Feat = doc.querySelector('[data-wk="w3"][data-field="mlFeatures"]');
 w3Feat.value = 'X = [GioHoc, GioNgu], y = DiemThi';

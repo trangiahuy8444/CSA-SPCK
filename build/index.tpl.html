@@ -794,6 +794,7 @@ if st.button("Du doan"):
 
     const PROMPTS_META = [
       { id: 'p0', week: 'Tuần 0 • Trước Tuần 1', title: 'Cài .venv, đóng gói model.pkl & chạy khung Streamlit', icon: '🧭' },
+      { id: 'p1a', week: 'Tuần 1', title: 'Hiểu rõ dữ liệu & gợi ý câu hỏi thống kê', icon: '🔍' },
       { id: 'p1', week: 'Tuần 1', title: 'Ý tưởng & Câu hỏi thống kê', icon: '💡' },
       { id: 'p2', week: 'Tuần 2', title: 'Làm sạch dữ liệu, cột mới & biểu đồ EDA', icon: '🧹' },
       { id: 'p3', week: 'Tuần 3', title: 'Hồi quy Đơn/Đa biến (10 bước) & đóng gói model.pkl', icon: '📈' },
@@ -940,6 +941,20 @@ if st.button("Du doan"):
           '2. Giải thích ngắn gọn cách kích hoạt .venv và xử lý lỗi thường gặp khi chạy pip install -r requirements.txt.\n' +
           '3. Hướng dẫn cách kiểm tra nhanh file model.pkl (' + mlFeatures + ') bằng joblib.load() trước khi chạy streamlit run app.py.';
       }
+      if (promptId === 'p1a') {
+        var lines1a = [
+          'Tôi là học sinh đang làm dự án phân tích dữ liệu (SPCK khóa CSA) với đề tài: "' + project + '".',
+          'Bộ dữ liệu tôi dự kiến dùng là: "' + dataSrc + '".'
+        ];
+        if (problem) lines1a.push('Vấn đề tôi muốn giải quyết: "' + problem + '".');
+        if (questions) lines1a.push('Một số ý câu hỏi tôi đang nghĩ tới: "' + questions + '".');
+        lines1a.push('Hãy đóng vai trợ lý hướng dẫn tôi theo 3 bước:');
+        lines1a.push('1. Giải thích ý nghĩa từng cột trong dữ liệu "' + dataSrc + '", phân loại kiểu dữ liệu (số, phân loại, thời gian) và những giá trị bất thường/thiếu cần lưu ý.');
+        lines1a.push('2. Chỉ ra cột nào có thể làm biến đầu vào (X) và cột nào phù hợp làm biến mục tiêu (y) cho bài toán hồi quy tuyến tính.');
+        lines1a.push('3. Dựa trên chính các cột trong dữ liệu này, gợi ý cho tôi 3–4 câu hỏi thống kê cụ thể, có ý nghĩa thực tế (kèm gợi ý biểu đồ phù hợp để trả lời từng câu).');
+        lines1a.push('*(Lưu ý: Nếu cần xem trước dữ liệu, tôi sẽ dán thêm 5 dòng đầu của bảng CSV bên dưới.)*');
+        return lines1a.join('\n');
+      }
       if (promptId === 'p1') {
         var lines1 = ['Tôi là học sinh làm dự án SPCK khóa CSA với đề tài: "' + project + '" (dữ liệu: ' + dataSrc + ').'];
         if (problem) {
@@ -1065,6 +1080,7 @@ if st.button("Du doan"):
       pendingFiles: { 'tuan-1': [], 'tuan-2': [], 'tuan-3': [], 'tuan-4': [] }
     };
     let activeWeekFilter = 'all';
+    let activeW1PromptTab = 'p1a';
     let activeW3PromptTab = 'p3';
     let toastTimer = null;
 
@@ -1567,6 +1583,21 @@ if st.button("Du doan"):
     }
 
     function renderWeekPromptHtml(weekId) {
+      if (weekId === 'w1') {
+        const curW1 = activeW1PromptTab === 'p1' ? 'p1' : 'p1a';
+        return `
+          <div class="inline-prompt-box">
+            <div class="inline-prompt-head">
+              <span class="inline-prompt-title">🤖 Prompt AI Tuần 1 (tự cập nhật theo dữ liệu &amp; Problem Statement)</span>
+              <button type="button" class="btn outline small" id="w1PromptCopyBtn" data-copy-prompt="${curW1}">📋 Copy Prompt</button>
+            </div>
+            <div class="inline-prompt-tabs" role="group" aria-label="Chọn Prompt Tuần 1">
+              <button type="button" class="inline-prompt-tab ${curW1 === 'p1a' ? 'active' : ''}" data-w1-prompt-tab="p1a">Hiểu dữ liệu &amp; Gợi ý câu hỏi</button>
+              <button type="button" class="inline-prompt-tab ${curW1 === 'p1' ? 'active' : ''}" data-w1-prompt-tab="p1">Chốt Problem Statement &amp; App</button>
+            </div>
+            <div class="inline-prompt-body" id="w1PromptBody" data-prompt-text="${curW1}"></div>
+          </div>`;
+      }
       if (weekId === 'w3') {
         const curId = activeW3PromptTab === 'p4' ? 'p4' : 'p3';
         return `
@@ -1583,7 +1614,6 @@ if st.button("Du doan"):
           </div>`;
       }
       const map = {
-        w1: { id: 'p1', title: 'Prompt AI Tuần 1 (tự ghép Problem Statement & dữ liệu)' },
         w2: { id: 'p2', title: 'Prompt AI Tuần 2 (tự ghép bước làm sạch & cột mới)' },
         w4: { id: 'p5', title: 'Prompt AI Tuần 4 (tự ghép Data Story, phản biện & Barem)' }
       };
@@ -1734,6 +1764,20 @@ if st.button("Du doan"):
         document.querySelectorAll('[data-week-filter]').forEach((b) => b.classList.toggle('active', b.dataset.weekFilter === activeWeekFilter));
         renderWeeks();
         updateInlinePrompts();
+        return;
+      }
+
+      const w1PromptBtn = ev.target.closest('[data-w1-prompt-tab]');
+      if (w1PromptBtn) {
+        activeW1PromptTab = w1PromptBtn.dataset.w1PromptTab === 'p1' ? 'p1' : 'p1a';
+        document.querySelectorAll('[data-w1-prompt-tab]').forEach((b) => b.classList.toggle('active', b.dataset.w1PromptTab === activeW1PromptTab));
+        const body = $('w1PromptBody');
+        const copyBtn = $('w1PromptCopyBtn');
+        if (body) {
+          body.dataset.promptText = activeW1PromptTab;
+          body.textContent = buildDynamicPrompt(activeW1PromptTab, S);
+        }
+        if (copyBtn) copyBtn.dataset.copyPrompt = activeW1PromptTab;
         return;
       }
 
