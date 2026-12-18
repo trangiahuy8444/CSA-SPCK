@@ -6,6 +6,7 @@
 
 var ROOT_FOLDER_NAME = 'CSA_SPCK_Submissions';
 var TARGET_ROOT_FOLDER_ID = '17QLUqcmsLwJ1stkDYEU4sQl1X6H-nr8G';
+var SUBMISSIONS_FOLDER_NAME = 'Sản phẩm cuối khóa';
 var REPORT_FOLDER_NAME = 'BaoCao_PhuHuynh';
 var SHEET_NAME = 'Tracking_Master';
 var REPORT_HEADER_ROW = 5;
@@ -227,6 +228,7 @@ function setupProject() {
     ? DriveApp.getFolderById(TARGET_ROOT_FOLDER_ID)
     : findOrCreateFolder_(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
   findOrCreateFolder_(rootFolder, REPORT_FOLDER_NAME);
+  getSubmissionsFolder_(rootFolder);
 
   var ss = null;
   var existingSheetId = props.getProperty('SHEET_ID');
@@ -328,20 +330,21 @@ function handleListStudents_() {
 
 function handleLoadStudent_(data) {
   var cfg = getConfig_();
+  var submissionsFolder = getSubmissionsFolder_(cfg.rootFolder);
   var info = parseStudentName_(data.studentName);
   var ss = SpreadsheetApp.openById(cfg.sheetId);
   var sheets = ensureSheets_(ss);
   var found = findStudentRow_(sheets.hoSo, info.studentKey);
-  var studentFolder = findExistingStudentFolder_(cfg.rootFolder, info.studentKey);
+  var studentFolder = findExistingStudentFolder_(submissionsFolder, info.studentKey);
 
   if (!found && !studentFolder) {
     var lock = LockService.getScriptLock();
     lock.waitLock(15000);
     try {
       found = findStudentRow_(sheets.hoSo, info.studentKey);
-      studentFolder = findExistingStudentFolder_(cfg.rootFolder, info.studentKey);
+      studentFolder = findExistingStudentFolder_(submissionsFolder, info.studentKey);
       if (!found && !studentFolder) {
-        studentFolder = getOrCreateStudentFolder_(cfg.rootFolder, info.studentKey);
+        studentFolder = getOrCreateStudentFolder_(submissionsFolder, info.studentKey);
         var versionsFolder = findOrCreateFolder_(studentFolder, 'versions');
         var verTag = nextVersionTag_(versionsFolder);
         var now = new Date();
@@ -373,6 +376,7 @@ function handleLoadStudent_(data) {
           created: true,
           studentKey: info.studentKey,
           studentName: info.studentName,
+          studentFolderUrl: studentFolder.getUrl(),
           latestVersion: verTag,
           updatedAt: nowIso,
           state: initState,
@@ -386,7 +390,7 @@ function handleLoadStudent_(data) {
   }
 
   if (!studentFolder) {
-    studentFolder = getOrCreateStudentFolder_(cfg.rootFolder, info.studentKey);
+    studentFolder = getOrCreateStudentFolder_(submissionsFolder, info.studentKey);
   }
 
   var versions = listVersionFiles_(studentFolder);
@@ -406,6 +410,7 @@ function handleLoadStudent_(data) {
     created: false,
     studentKey: info.studentKey,
     studentName: info.studentName,
+    studentFolderUrl: studentFolder.getUrl(),
     latestVersion: (found && found.latestVersion) || (versions.length ? versions[0].version : ''),
     updatedAt: (found && found.updatedAt) || '',
     state: state,
@@ -416,11 +421,12 @@ function handleLoadStudent_(data) {
 
 function handleLoadVersion_(data) {
   var cfg = getConfig_();
+  var submissionsFolder = getSubmissionsFolder_(cfg.rootFolder);
   var info = parseStudentName_(data.studentName);
   var fileId = String(data.fileId || '').trim();
   if (!fileId) return { ok: false, error: 'Thiếu fileId phiên bản.' };
 
-  var studentFolder = findExistingStudentFolder_(cfg.rootFolder, info.studentKey);
+  var studentFolder = findExistingStudentFolder_(submissionsFolder, info.studentKey);
   if (!studentFolder) return { ok: false, error: 'Không tìm thấy thư mục học sinh.' };
 
   var file = DriveApp.getFileById(fileId);
@@ -433,6 +439,7 @@ function handleLoadVersion_(data) {
 
 function handleSaveVersion_(data) {
   var cfg = getConfig_();
+  var submissionsFolder = getSubmissionsFolder_(cfg.rootFolder);
   var info = parseStudentName_(data.studentName);
   var ss = SpreadsheetApp.openById(cfg.sheetId);
   var sheets = ensureSheets_(ss);
@@ -440,7 +447,7 @@ function handleSaveVersion_(data) {
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    var studentFolder = getOrCreateStudentFolder_(cfg.rootFolder, info.studentKey);
+    var studentFolder = getOrCreateStudentFolder_(submissionsFolder, info.studentKey);
     var versionsFolder = findOrCreateFolder_(studentFolder, 'versions');
     var verTag = nextVersionTag_(versionsFolder);
     var now = new Date();
@@ -482,6 +489,7 @@ function handleSaveVersion_(data) {
       ok: true,
       version: verTag,
       studentName: info.studentName,
+      studentFolderUrl: studentFolder.getUrl(),
       savedAt: nowIso,
       versions: listVersionFiles_(studentFolder),
       filesByWeek: filesByWeek
@@ -517,7 +525,8 @@ function handleSubmitWeek_(data) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var studentFolder = getOrCreateStudentFolder_(cfg.rootFolder, info.studentKey);
+    var submissionsFolder = getSubmissionsFolder_(cfg.rootFolder);
+    var studentFolder = getOrCreateStudentFolder_(submissionsFolder, info.studentKey);
     var versionsFolder = findOrCreateFolder_(studentFolder, 'versions');
     var verTag = nextVersionTag_(versionsFolder);
     var now = new Date();
@@ -588,6 +597,7 @@ function handleSubmitWeek_(data) {
       ok: true,
       version: verTag,
       studentName: info.studentName,
+      studentFolderUrl: studentFolder.getUrl(),
       status: 'Đã lưu ' + verTag,
       submittedAt: nowIso,
       filesCount: fileUrls.length,
@@ -601,11 +611,12 @@ function handleSubmitWeek_(data) {
 
 function handleGetFile_(data) {
   var cfg = getConfig_();
+  var submissionsFolder = getSubmissionsFolder_(cfg.rootFolder);
   var info = parseStudentName_(data.studentName);
   var fileId = String(data.fileId || '').trim();
   if (!fileId) return { ok: false, error: 'Thiếu fileId.' };
 
-  var studentFolder = findExistingStudentFolder_(cfg.rootFolder, info.studentKey);
+  var studentFolder = findExistingStudentFolder_(submissionsFolder, info.studentKey);
   if (!studentFolder) return { ok: false, error: 'Không tìm thấy thư mục học sinh.' };
 
   var file = DriveApp.getFileById(fileId);
@@ -703,6 +714,10 @@ function studentSlug_(s) {
 function sanitizePart_(s, keepDot) {
   var re = keepDot ? /[^A-Za-z0-9._-]/g : /[^A-Za-z0-9_-]/g;
   return String(s || '').trim().replace(/\s+/g, '_').replace(re, '') || 'file';
+}
+
+function getSubmissionsFolder_(rootFolder) {
+  return findOrCreateFolder_(rootFolder, SUBMISSIONS_FOLDER_NAME);
 }
 
 function findOrCreateFolder_(parent, name) {
@@ -1121,6 +1136,7 @@ function collectStudentSnapshots_(cfg, ss, sheets, courseWeek, webWeek) {
   var customGoals = Array.isArray(goalsMap[webWeek]) && goalsMap[webWeek].length ? goalsMap[webWeek] : WEEK_SPECS[webWeek].goals;
   var rows = sheets.hoSo.getDataRange().getValues();
   var colIdx = TARGET_MAP[webWeek] ? (TARGET_MAP[webWeek].col - 1) : 7;
+  var submissionsFolder = getSubmissionsFolder_(cfg.rootFolder);
   var students = [];
 
   for (var i = 1; i < rows.length; i++) {
@@ -1136,9 +1152,9 @@ function collectStudentSnapshots_(cfg, ss, sheets, courseWeek, webWeek) {
     var hoSoWeekCell = String(r[colIdx] || '');
     var updatedAt = String(r[11] || '');
 
-    var studentFolder = findExistingStudentFolder_(cfg.rootFolder, studentKey);
+    var studentFolder = findExistingStudentFolder_(submissionsFolder, studentKey);
     var filesByWeek = studentFolder ? listFilesByWeek_(studentFolder) : { 'tuan-1': [], 'tuan-2': [], 'tuan-3': [], 'tuan-4': [] };
-    if (!driveUrl && studentFolder) driveUrl = studentFolder.getUrl();
+    if (studentFolder) driveUrl = studentFolder.getUrl();
 
     var state = {};
     if (latestStateFileId) {

@@ -23,7 +23,9 @@ vm.runInContext(gsCode, gsCtx);
 assert.ok(!gsCode.includes('.setContent('), 'Code.gs không dùng setContent để ghi đè file');
 assert.ok(gsCode.includes("ROOT_FOLDER_NAME = 'CSA_SPCK_Submissions'"), 'Code.gs dùng thư mục CSA_SPCK_Submissions');
 assert.ok(gsCode.includes("TARGET_ROOT_FOLDER_ID = '17QLUqcmsLwJ1stkDYEU4sQl1X6H-nr8G'"), 'Code.gs trỏ đúng folder lớp trên Drive');
-assert.ok(!/^\s*(folderUrl|viewUrl)\s*:/m.test(gsCode), 'Code.gs không trả về folderUrl/viewUrl cho trình duyệt HS');
+assert.ok(gsCode.includes("SUBMISSIONS_FOLDER_NAME = 'Sản phẩm cuối khóa'"), 'Code.gs điều hướng bài vào thư mục Sản phẩm cuối khóa');
+assert.ok(gsCode.includes('function getSubmissionsFolder_') && gsCode.includes('studentFolderUrl: studentFolder.getUrl()'), 'Code.gs trả về link thư mục Drive riêng của từng học sinh');
+assert.ok(!/^\s*(folderUrl|viewUrl)\s*:/m.test(gsCode), 'Code.gs không trả về folderUrl/viewUrl chung');
 assert.ok(gsCode.includes('var initState = { f: { studentName: info.studentName } };'), 'Code.gs luôn khởi tạo hồ sơ mới sạch');
 
 [
@@ -74,7 +76,7 @@ assert.strictEqual(baremFromGs, 0.75, 'Code.gs tính đúng Barem: 0.25 + 0.25 +
 // =========================================================
 // 2. KIỂM TRA BẢO MẬT TRÊN site/index.html
 // =========================================================
-assert.ok(!indexHtml.includes('Mở Drive') && !indexHtml.includes('Mở thư mục Drive'), 'Không hiển thị link Drive cho học sinh');
+assert.ok(indexHtml.includes('id="studentDriveLink"') && indexHtml.includes('id="historyDriveLink"'), 'Trang học sinh có nút link tới thư mục Drive riêng của học sinh');
 assert.ok(!indexHtml.includes('gv.html') && !indexHtml.includes('teacher_overview'), 'Trang học sinh không lộ cổng giáo viên');
 assert.ok(!/TEACHER_KEY|GV-[A-F0-9]{8}/.test(indexHtml), 'Trang học sinh không chứa TEACHER_KEY');
 assert.ok(!indexHtml.includes('window.scrollTo({ top: 0 })'), 'Không ép cuộn về đầu trang khi chuyển tab');
@@ -199,6 +201,8 @@ assert.strictEqual(doc.getElementById('baremTotalScore').textContent, '0.50', 'T
 // Kiểm tra không còn tab AI đứng riêng & Prompt AI nhúng đúng từng tuần 0–4
 assert.strictEqual(doc.getElementById('tab-ai'), null, 'Không còn tab Prompt AI tách riêng');
 assert.strictEqual(doc.getElementById('section-ai'), null, 'Không còn section Prompt AI tách riêng');
+assert.strictEqual(doc.getElementById('studentDriveLink').hidden, true, 'Link thư mục Drive ở header ẩn trước khi tải hồ sơ');
+assert.strictEqual(doc.getElementById('historyDriveLink').hidden, true, 'Link thư mục Drive ở tab Hồ sơ ẩn trước khi tải hồ sơ');
 assert.ok(doc.querySelector('#section-guide [data-prompt-text="p0"]'), 'Tuần 0 có Prompt AI nhúng ngay trong hướng dẫn');
 assert.ok(doc.querySelector('[data-week-card="w1"] [data-prompt-text="p1a"]'), 'Tuần 1 mặc định hiển thị Prompt hiểu dữ liệu & gợi ý câu hỏi thống kê');
 doc.querySelector('[data-w1-prompt-tab="p1"]').click();

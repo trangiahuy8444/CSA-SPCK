@@ -82,7 +82,10 @@
       </div>
       <div class="cloud-note">
         <span id="cloudNoteText">💾 Tự động lưu trên trình duyệt. Nhập Họ và tên rồi bấm <b>Tải / Tạo hồ sơ</b> để đồng bộ với Google Drive của thầy/cô.</span>
-        <span id="cloudVersionInfo" class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.25)">Chưa đồng bộ Drive</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <a id="studentDriveLink" class="btn-glass" href="#" target="_blank" rel="noopener" hidden style="padding:5px 11px;font-size:12px">📁 Thư mục Drive của em ↗</a>
+          <span id="cloudVersionInfo" class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.25)">Chưa đồng bộ Drive</span>
+        </div>
       </div>
     </div>
 
@@ -628,7 +631,10 @@ if st.button("Du doan"):
           <h2>Hồ sơ tệp đã nộp &amp; Lịch sử phiên bản</h2>
           <p>Mọi lần bấm <b>Lưu tiến độ lên Drive</b> hoặc <b>Nộp bài tuần</b> đều tạo một phiên bản mới, không ghi đè bản cũ.</p>
         </div>
-        <button type="button" id="btnRefreshHistory" class="btn outline small">🔄 Làm mới từ Drive</button>
+        <div class="actions" style="margin:0">
+          <a id="historyDriveLink" class="btn outline small" href="#" target="_blank" rel="noopener" hidden>📁 Mở thư mục Drive của em ↗</a>
+          <button type="button" id="btnRefreshHistory" class="btn outline small">🔄 Làm mới từ Drive</button>
+        </div>
       </div>
 
       <div class="history-grid">
@@ -1072,6 +1078,7 @@ if st.button("Du doan"):
     let S = defState();
     let CLOUD = {
       loadedStudentKey: '',
+      studentFolderUrl: '',
       latestVersion: '',
       updatedAt: '',
       dirty: false,
@@ -1188,6 +1195,18 @@ if st.button("Du doan"):
           ? ('Phiên bản: ' + CLOUD.latestVersion + (CLOUD.updatedAt ? ' · ' + CLOUD.updatedAt : ''))
           : 'Chưa tải hồ sơ Drive';
       }
+      const hasDrive = typeof CLOUD.studentFolderUrl === 'string' && CLOUD.studentFolderUrl.startsWith('https://');
+      ['studentDriveLink', 'historyDriveLink'].forEach((id) => {
+        const linkEl = $(id);
+        if (!linkEl) return;
+        if (hasDrive) {
+          linkEl.href = CLOUD.studentFolderUrl;
+          linkEl.hidden = false;
+        } else {
+          linkEl.href = '#';
+          linkEl.hidden = true;
+        }
+      });
     }
 
     async function postCloud(payload) {
@@ -1229,6 +1248,7 @@ if st.button("Du doan"):
           saveLocal(false);
         }
         CLOUD.loadedStudentKey = res.studentKey || '';
+        CLOUD.studentFolderUrl = res.studentFolderUrl || CLOUD.studentFolderUrl || '';
         CLOUD.latestVersion = res.latestVersion || '';
         CLOUD.updatedAt = res.updatedAt || '';
         CLOUD.versions = Array.isArray(res.versions) ? res.versions : [];
@@ -1267,6 +1287,7 @@ if st.button("Du doan"):
           state: S
         });
         CLOUD.latestVersion = res.version || CLOUD.latestVersion;
+        CLOUD.studentFolderUrl = res.studentFolderUrl || CLOUD.studentFolderUrl || '';
         CLOUD.updatedAt = res.savedAt || '';
         CLOUD.versions = Array.isArray(res.versions) ? res.versions : CLOUD.versions;
         CLOUD.filesByWeek = res.filesByWeek || CLOUD.filesByWeek;
@@ -1341,6 +1362,7 @@ if st.button("Du doan"):
           state: S
         });
         CLOUD.latestVersion = res.version || CLOUD.latestVersion;
+        CLOUD.studentFolderUrl = res.studentFolderUrl || CLOUD.studentFolderUrl || '';
         CLOUD.updatedAt = res.submittedAt || '';
         CLOUD.versions = Array.isArray(res.versions) ? res.versions : CLOUD.versions;
         CLOUD.filesByWeek = res.filesByWeek || CLOUD.filesByWeek;
@@ -1954,6 +1976,7 @@ if st.button("Du doan"):
     $('cancelResetBtn').addEventListener('click', () => { $('resetModal').hidden = true; });
     $('confirmResetBtn').addEventListener('click', () => {
       S = defState();
+      CLOUD.studentFolderUrl = '';
       CLOUD.dirty = false;
       CLOUD.pendingFiles = { 'tuan-1': [], 'tuan-2': [], 'tuan-3': [], 'tuan-4': [] };
       saveLocal(false);
