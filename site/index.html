@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lộ trình 4 tuần SPCK – CSA (Computer Scientist Advanced)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --brand: #4f46e5;
+  --brand-dark: #3730a3;
+  --brand-soft: #eef2ff;
+  --accent: #0284c7;
+  --ink: #0f172a;
+  --text: #1e293b;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --surface: #ffffff;
+  --green: #059669;
+  --green-soft: #ecfdf5;
+  --green-line: #a7f3d0;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --amber-line: #fde68a;
+  --red: #dc2626;
+  --red-soft: #fef2f2;
+  --red-line: #fecaca;
+  --violet: #6d28d9;
+  --violet-soft: #f5f3ff;
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  --radius: 20px;
+  --font: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 var(--font);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--brand); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+code {
+  background: #eef2f7;
+  color: #312e81;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---------- Topbar (used on Student Hub & Teacher Portal) ---------- */
+.topbar {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 12px max(16px, calc((100vw - 1240px) / 2));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.brand { display: flex; gap: 11px; align-items: center; min-width: 0; }
+.brandmark {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: linear-gradient(135deg, #6366f1, #06b6d4);
+  display: grid; place-items: center; font-size: 18px; flex: none;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+.brand b { display: block; font-size: 14px; letter-spacing: 0.3px; }
+.brand small { display: block; color: #94a3b8; font-size: 11.5px; }
+.top-save-wrap { display: flex; align-items: center; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
+.save-pill {
+  font-size: 11.5px; font-weight: 700;
+  border: 1px solid #334155; border-radius: 999px;
+  padding: 5px 12px; color: #cbd5e1; background: rgba(255, 255, 255, 0.06);
+  white-space: nowrap;
+}
+.save-pill.dirty { color: #fde68a; border-color: #d97706; background: rgba(217, 119, 6, 0.2); }
+.save-pill.saved { color: #86efac; border-color: #16a34a; background: rgba(22, 163, 74, 0.2); }
+.btn-save-top {
+  background: #4f46e5; color: #fff; border: 1px solid #818cf8;
+  border-radius: 10px; padding: 7px 14px; font-size: 12.5px; font-weight: 700;
+  white-space: nowrap; transition: 0.16s ease;
+}
+.btn-save-top:hover { background: #4338ca; transform: translateY(-1px); }
+.btn-save-top.dirty { background: #d97706; border-color: #fbbf24; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
+.btn-save-top:disabled { opacity: 0.65; cursor: wait; transform: none; }
+
+/* ---------- Hero Dashboard Header ---------- */
+.hero-header {
+  background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 52%, #312e81 100%);
+  color: #fff;
+  padding: 28px max(16px, calc((100vw - 1240px) / 2)) 30px;
+  box-shadow: 0 10px 30px rgba(30, 58, 138, 0.18);
+}
+.hero-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 18px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.hero-header h1 {
+  margin: 0 0 6px; font-size: clamp(24px, 3.2vw, 32px); font-weight: 800; line-height: 1.2;
+}
+.hero-sub { margin: 0; color: #dbeafe; font-size: 14px; max-width: 720px; }
+.hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.btn-glass {
+  border-radius: 12px; padding: 9px 14px; font-size: 13px; font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.14);
+  color: #fff; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+}
+.btn-glass:hover { background: rgba(255, 255, 255, 0.24); }
+.btn-glass.white { background: #fff; color: #3730a3; border-color: #fff; }
+.btn-glass.white:hover { background: #eff6ff; }
+.btn-glass.danger-glass { background: rgba(225, 29, 72, 0.22); border-color: rgba(253, 164, 175, 0.35); color: #ffe4e6; }
+.btn-glass.danger-glass:hover { background: rgba(225, 29, 72, 0.38); }
+
+/* Student Profile & Cloud Load Bar inside Hero */
+.profile-card {
+  background: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+.profile-field label {
+  display: block; font-size: 12px; font-weight: 700; color: #dbeafe; margin-bottom: 6px;
+}
+.profile-input-row { display: flex; gap: 8px; }
+.profile-field input {
+  width: 100%; padding: 10px 12px; border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.96); color: var(--ink);
+  font-size: 13.5px; font-weight: 500; outline: none;
+}
+.profile-field input:focus { box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.45); }
+.cloud-note {
+  margin-top: 10px; font-size: 12px; color: #e0e7ff;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+
+/* Stats Grid */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px; margin-bottom: 14px;
+}
+.kpi-card {
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #dbeafe; }
+.kpi-val-row { display: flex; align-items: baseline; gap: 7px; margin-top: 4px; flex-wrap: wrap; }
+.kpi-val { font-size: 28px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi-sub { font-size: 12.5px; color: #dbeafe; font-weight: 500; }
+
+.hero-track {
+  width: 100%; height: 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.hero-track-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #67e8f9, #7dd3fc, #6ee7b7);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+/* ---------- Main Container & Tabs ---------- */
+.container {
+  max-width: 1240px; width: 100%; margin: 0 auto;
+  padding: 24px 16px 48px; flex: 1;
+}
+
+.tab-nav {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 18px; padding: 7px;
+  display: flex; flex-wrap: wrap; gap: 6px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  margin-bottom: 24px;
+}
+.tab-btn {
+  flex: 1; min-width: 145px; border: 0; border-radius: 12px;
+  padding: 11px 14px; font-size: 13.5px; font-weight: 700;
+  color: #475569; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: 0.16s ease;
+}
+.tab-btn:hover { background: #f1f5f9; color: var(--ink); }
+.tab-btn.tab-active {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+}
+
+.section-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+}
+.section-head h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); }
+.section-head p { margin: 3px 0 0; font-size: 13.5px; color: var(--muted); }
+
+/* Week Filter Pills */
+.week-filter-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin-bottom: 18px;
+}
+.week-pill-btn {
+  border: 1px solid var(--line); background: #fff; color: #475569;
+  border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 700;
+  transition: 0.15s;
+}
+.week-pill-btn:hover { border-color: #a5b4fc; color: var(--brand); }
+.week-pill-btn.active {
+  background: var(--brand); border-color: var(--brand); color: #fff;
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.22);
+}
+
+/* ---------- Week Cards ---------- */
+.weeks-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+}
+.weeks-grid.single-focus { grid-template-columns: 1fr; }
+
+.week-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 22px; overflow: hidden; box-shadow: var(--shadow);
+  display: flex; flex-direction: column;
+}
+.week-head {
+  padding: 18px 20px; color: #fff;
+  background: linear-gradient(135deg, #2563eb, #0284c7);
+}
+.week-head.w2 { background: linear-gradient(135deg, #4f46e5, #2563eb); }
+.week-head.w3 { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+.week-head.w4 { background: linear-gradient(135deg, #0284c7, #3730a3); }
+.week-meta-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin-bottom: 8px; flex-wrap: wrap;
+}
+.week-badge {
+  padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.2);
+  font-size: 11.5px; font-weight: 700;
+}
+.week-head h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+.week-head p { margin: 0; font-size: 13px; color: #eff6ff; line-height: 1.45; }
+
+.week-body {
+  padding: 18px 20px; flex: 1; display: flex; flex-direction: column; gap: 16px;
+}
+.time-split {
+  font-size: 12px; color: #475569; background: #f1f5f9;
+  border-radius: 11px; padding: 9px 12px; font-weight: 500;
+}
+
+.task-list { display: grid; gap: 8px; }
+.task-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: #f8fafc;
+  cursor: pointer; transition: 0.14s;
+}
+.task-item:hover { background: #f1f5f9; }
+.task-item.done { background: #eef2ff; border-color: #c7d2fe; }
+.task-item input[type="checkbox"] {
+  margin-top: 3px; width: 16px; height: 16px; accent-color: var(--brand); flex: none;
+}
+.task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+.task-text { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.45; }
+
+/* Workspace sub-panels inside each Week */
+.ws-box {
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px; background: #fcfdff;
+}
+.ws-box-title {
+  font-size: 12.5px; font-weight: 800; color: var(--ink);
+  margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.ws-fields { display: grid; gap: 10px; }
+.ws-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.field { margin: 0 0 10px; }
+.field:last-child { margin-bottom: 0; }
+.field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+.field input, .field textarea, .field select {
+  width: 100%; border: 1px solid #cbd5e1; border-radius: 10px;
+  padding: 9px 11px; background: #fff; font-size: 13px; outline: none;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+.field textarea { min-height: 68px; resize: vertical; }
+
+.r2-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-top: 6px;
+}
+.r2-badge.good { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-line); }
+.r2-badge.mid { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-line); }
+.r2-badge.bad { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-line); }
+.r2-badge.muted { background: #f1f5f9; color: var(--muted); border: 1px solid var(--line); }
+
+.ai-log-box {
+  border: 1px solid #ddd6fe; border-radius: 14px;
+  padding: 13px 14px; background: #faf8ff;
+}
+.ai-log-box label { display: block; font-size: 12px; font-weight: 800; color: #5b21b6; margin-bottom: 6px; }
+.ai-log-box textarea {
+  width: 100%; border: 1px solid #ddd6fe; border-radius: 10px;
+  padding: 8px 10px; font-size: 12.5px; background: #fff; min-height: 58px; resize: vertical;
+}
+
+.submit-box {
+  border: 1px solid #c7d2fe; border-radius: 14px;
+  padding: 14px; background: #f5f7ff;
+}
+.submit-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+}
+.submit-head b { font-size: 13px; color: #312e81; }
+.file-input-wrap {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0;
+}
+.file-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.file-chip {
+  background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+  padding: 4px 9px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px;
+}
+.week-footer {
+  padding-top: 12px; border-top: 1px solid #f1f5f9;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.output-tag {
+  padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 700;
+  background: var(--green-soft); color: var(--green); border: 1px solid var(--green-line);
+}
+
+/* ---------- Buttons & Pills (shared with gv.tpl.html) ---------- */
+.btn {
+  border: 0; border-radius: 11px; padding: 9px 14px;
+  font-size: 13px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  text-decoration: none; transition: 0.14s;
+}
+.btn.primary { background: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-dark); }
+.btn.secondary { background: #eef2f6; color: #334155; }
+.btn.secondary:hover { background: #e2e8f0; }
+.btn.outline { background: #fff; border: 1px solid #cbd5e1; color: #334155; }
+.btn.outline:hover { background: #f8fafc; border-color: #94a3b8; }
+.btn.danger { background: var(--red); color: #fff; }
+.btn.danger:hover { background: #b91c1c; }
+.btn.small { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+}
+.pill.ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-line); }
+.pill.warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-line); }
+.pill.muted { background: #f1f5f9; color: var(--muted); border: 1px solid var(--line); }
+.pill.indigo { background: var(--brand-soft); color: var(--brand); border: 1px solid #c7d2fe; }
+
+.callout {
+  border-left: 4px solid var(--brand); background: #eff6ff;
+  padding: 12px 15px; border-radius: 12px; font-size: 13px; color: #1e3a8a;
+}
+.callout.warn { border-left-color: #d97706; background: var(--amber-soft); color: #92400e; }
+.callout.ok { border-left-color: var(--green); background: var(--green-soft); color: #065f46; }
+
+/* ---------- Prompt AI Section ---------- */
+.banner-ai {
+  background: linear-gradient(135deg, #4f46e5, #2563eb);
+  color: #fff; border-radius: 22px; padding: 22px 24px;
+  box-shadow: var(--shadow); margin-bottom: 20px;
+  display: flex; gap: 16px; align-items: flex-start;
+}
+.banner-ai-icon {
+  width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.18);
+  display: grid; place-items: center; font-size: 24px; flex: none;
+}
+.banner-ai h2 { margin: 0 0 6px; font-size: 19px; font-weight: 800; }
+.banner-ai p { margin: 0; font-size: 13.5px; color: #dbeafe; }
+.banner-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.banner-tags span {
+  padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.16);
+  font-size: 12px; font-weight: 700;
+}
+
+.prompts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.prompt-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+}
+.prompt-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px;
+}
+.prompt-title-wrap { display: flex; gap: 11px; align-items: center; }
+.prompt-icon {
+  width: 40px; height: 40px; border-radius: 12px; background: var(--brand-soft);
+  display: grid; place-items: center; font-size: 20px; flex: none;
+}
+.prompt-week { font-size: 11px; font-weight: 800; color: var(--brand); text-transform: uppercase; }
+.prompt-title { margin: 2px 0 0; font-size: 15.5px; font-weight: 800; color: var(--ink); }
+.prompt-body {
+  background: #f8fafc; border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px; font-size: 13px; color: #334155; white-space: pre-line;
+  line-height: 1.55; flex: 1; font-weight: 500;
+}
+
+/* ---------- Barem 5/5 Section ---------- */
+.barem-summary-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+  padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 20px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.barem-score-box {
+  background: linear-gradient(135deg, #2563eb, #4338ca);
+  color: #fff; border-radius: 16px; padding: 14px 22px; text-align: center;
+  min-width: 185px;
+}
+.barem-score-box small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #dbeafe; }
+.barem-score-box .big { font-size: 30px; font-weight: 800; margin-top: 2px; }
+
+.barem-group {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+}
+.barem-group-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid var(--line);
+}
+.barem-group-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); }
+.barem-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  padding: 12px 0; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap;
+}
+.barem-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.barem-text { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.barem-max { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.barem-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.barem-btn {
+  border: 0; border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 700;
+  background: #f1f5f9; color: #475569; transition: 0.14s;
+}
+.barem-btn:hover { background: #e2e8f0; }
+.barem-btn.active-none { background: var(--red); color: #fff; }
+.barem-btn.active-done { background: #f59e0b; color: #fff; }
+.barem-btn.active-good { background: var(--green); color: #fff; }
+
+/* ---------- Folder Structure & History Section ---------- */
+.panel-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+  padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px;
+}
+.codebox {
+  background: #0f172a; color: #f1f5f9; border-radius: 16px;
+  padding: 18px 20px; overflow-x: auto; font-size: 13px; line-height: 1.7;
+  border: 1px solid #1e293b; white-space: pre;
+}
+.explain-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px;
+}
+.explain-item {
+  background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 13px;
+}
+.explain-item .fname { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; color: var(--brand); margin-bottom: 4px; }
+.explain-item p { margin: 0; font-size: 12px; color: #475569; }
+
+.history-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+.file-list, .ver-list { display: grid; gap: 8px; margin-top: 10px; }
+.file-item, .ver-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; background: #fcfdff; font-size: 12.5px;
+}
+.file-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.ver-badge {
+  background: var(--brand-soft); color: var(--brand); border-radius: 6px;
+  padding: 2px 7px; font: 11px ui-monospace, monospace; font-weight: 800;
+}
+.empty {
+  padding: 18px; border: 1px dashed #cbd5e1; border-radius: 12px;
+  color: var(--muted); text-align: center; font-size: 13px;
+}
+.tiny { font-size: 12px; color: var(--muted); }
+.chip {
+  border: 1px solid var(--line); background: #fff; color: #475569;
+  border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+}
+.chip.active { border-color: #a5b4fc; background: var(--brand-soft); color: var(--brand); }
+.checkrow { display: flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; }
+
+/* ---------- Modal & Toast ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-card {
+  background: #fff; border-radius: 22px; max-width: 440px; width: 100%;
+  padding: 24px; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25); border: 1px solid var(--line);
+}
+.modal-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.modal-icon {
+  width: 40px; height: 40px; border-radius: 12px; background: var(--red-soft); color: var(--red);
+  display: grid; place-items: center; font-size: 20px;
+}
+.modal-card h3 { margin: 0; font-size: 18px; font-weight: 800; color: var(--ink); }
+.modal-card p { font-size: 13.5px; color: #475569; margin: 0 0 20px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+.toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 16px);
+  opacity: 0; pointer-events: none; z-index: 95;
+  background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 14px;
+  font-size: 13px; font-weight: 600; box-shadow: 0 14px 30px rgba(15, 23, 42, 0.25);
+  transition: 0.2s ease; max-width: 92vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+footer.site-footer {
+  background: #fff; border-top: 1px solid var(--line); padding: 18px 16px;
+  color: var(--muted); font-size: 12px;
+}
+.footer-inner {
+  max-width: 1240px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+
+@media (max-width: 980px) {
+  .profile-grid, .kpi-grid, .weeks-grid, .prompts-grid, .explain-grid, .history-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .ws-row2 { grid-template-columns: 1fr; }
+  .topbar .save-pill { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brandmark" aria-hidden="true">📊</div>
+      <div>
+        <b>CSA SPCK <span style="color:#67e8f9">· LỘ TRÌNH 4 TUẦN</span></b>
+        <small>Computer Scientist Advanced · Data Science, ML &amp; Streamlit</small>
+      </div>
+    </div>
+    <div class="top-save-wrap">
+      <span class="save-pill" id="cloudStatusPill">Chế độ cục bộ</span>
+      <button type="button" class="btn-save-top" id="btnSaveTop">☁️ Lưu tiến độ lên Drive</button>
+    </div>
+  </header>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+      <div class="modal-head">
+        <div class="modal-icon">⚠️</div>
+        <h3 id="resetModalTitle">Đặt lại dữ liệu trên trình duyệt?</h3>
+      </div>
+      <p>
+        Thao tác này sẽ xóa toàn bộ checklist, ghi chú thực hành và điểm tự chấm Barem đang lưu trên trình duyệt này (các phiên bản đã lưu trên Google Drive của giáo viên vẫn được giữ nguyên).
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancelResetBtn" class="btn secondary">Hủy bỏ</button>
+        <button type="button" id="confirmResetBtn" class="btn danger">Xác nhận Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Dashboard -->
+  <section class="hero-header">
+    <div class="hero-top">
+      <div>
+        <div class="hero-badge">🚀 MindX • Computer Scientist Advanced (CSA)</div>
+        <h1>Lộ trình 4 tuần SPCK – CSA</h1>
+        <p class="hero-sub">
+          Vào đúng buổi học để biết cần làm gì, ghi lại kết quả phân tích &amp; mô hình ML, nộp sản phẩm từng tuần về Drive và tự chấm Barem 5/5.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" id="btnCopyReport" class="btn-glass white">📋 Copy báo cáo</button>
+        <button type="button" id="btnDownloadReport" class="btn-glass">📥 Tải .txt</button>
+        <button type="button" id="btnOpenReset" class="btn-glass danger-glass">🔄 Reset</button>
+      </div>
+    </div>
+
+    <!-- Student Info & Cloud Profile Loader -->
+    <div class="profile-card">
+      <div class="profile-grid">
+        <div class="profile-field">
+          <label for="studentName">👤 Họ và tên học sinh (dùng để tải/lưu hồ sơ)</label>
+          <div class="profile-input-row">
+            <input id="studentName" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="off" />
+            <button type="button" id="btnLoadStudent" class="btn primary" style="white-space:nowrap">Tải / Tạo hồ sơ</button>
+          </div>
+        </div>
+        <div class="profile-field">
+          <label for="projectName">💡 Tên đề tài SPCK</label>
+          <input id="projectName" type="text" placeholder="Ví dụ: Dự đoán điểm thi theo thói quen học tập" />
+        </div>
+        <div class="profile-field">
+          <label for="projectLink">🔗 Link GitHub / Demo Streamlit (tùy chọn)</label>
+          <input id="projectLink" type="url" placeholder="https://github.com/..." />
+        </div>
+      </div>
+      <div class="cloud-note">
+        <span id="cloudNoteText">💾 Tự động lưu trên trình duyệt. Nhập Họ và tên rồi bấm <b>Tải / Tạo hồ sơ</b> để đồng bộ với Google Drive của thầy/cô.</span>
+        <span id="cloudVersionInfo" class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.25)">Chưa đồng bộ Drive</span>
+      </div>
+    </div>
+
+    <!-- Progress KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Tiến độ hoàn thành</div>
+        <div class="kpi-val-row">
+          <span id="progressPercent" class="kpi-val">0%</span>
+          <span id="progressFraction" class="kpi-sub">(0 / 19 việc)</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Thời lượng lộ trình</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val">4</span>
+          <span class="kpi-sub">tuần (120 phút/buổi)</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Đếm ngược theo tuần</div>
+        <div class="kpi-val-row">
+          <span id="weeksRemaining" class="kpi-val">4</span>
+          <span class="kpi-sub">tuần chưa hoàn tất</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tự ước lượng Barem</div>
+        <div class="kpi-val-row">
+          <span id="headerBaremScore" class="kpi-val">0.00</span>
+          <span class="kpi-sub">/ 5.00 điểm</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-track" aria-label="Thanh tiến độ tổng">
+      <div id="progressBar" class="hero-track-fill"></div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <nav class="tab-nav" aria-label="Điều hướng chính">
+      <button type="button" data-tab="roadmap" id="tab-roadmap" class="tab-btn tab-active">🗓️ Lộ trình 4 tuần</button>
+      <button type="button" data-tab="ai" id="tab-ai" class="tab-btn">🤖 Prompt AI mẫu</button>
+      <button type="button" data-tab="barem" id="tab-barem" class="tab-btn">📊 Tự chấm Barem 5/5</button>
+      <button type="button" data-tab="folder" id="tab-folder" class="tab-btn">📁 Cấu trúc thư mục</button>
+      <button type="button" data-tab="history" id="tab-history" class="tab-btn">🗂️ Hồ sơ &amp; Lịch sử</button>
+    </nav>
+
+    <!-- Section 1: Lộ trình 4 tuần -->
+    <section id="section-roadmap" class="tab-section">
+      <div class="section-head">
+        <div>
+          <h2>Lộ trình chi tiết 4 tuần (120 phút/buổi)</h2>
+          <p>Chọn nhanh tuần đang học để tập trung làm việc, điền kết quả thực hành, ghi nhật ký AI và nộp tệp về Drive.</p>
+        </div>
+        <span class="pill indigo">💾 Lưu cục bộ + Đồng bộ phiên bản Drive</span>
+      </div>
+
+      <div class="week-filter-bar" role="group" aria-label="Chọn tuần học">
+        <button type="button" class="week-pill-btn active" data-week-filter="all">Tất cả 4 tuần</button>
+        <button type="button" class="week-pill-btn" data-week-filter="w1">Tuần 1 • Buổi 10 (Lab10)</button>
+        <button type="button" class="week-pill-btn" data-week-filter="w2">Tuần 2 • Buổi 11 (Lab11)</button>
+        <button type="button" class="week-pill-btn" data-week-filter="w3">Tuần 3 • Buổi 12 (Lab12)</button>
+        <button type="button" class="week-pill-btn" data-week-filter="w4">Tuần 4 • Buổi 13–14 (SPCK)</button>
+      </div>
+
+      <div id="weeksContainer" class="weeks-grid"></div>
+    </section>
+
+    <!-- Section 2: Prompt AI -->
+    <section id="section-ai" class="tab-section" hidden>
+      <div class="banner-ai">
+        <div class="banner-ai-icon">🧠</div>
+        <div>
+          <h2>Nguyên tắc vàng: AI là trợ lý – Học sinh là chủ dự án</h2>
+          <p>
+            Chỉ đưa vào bài những đoạn code em đã <strong>hiểu rõ cách hoạt động</strong>. Không copy-paste mù quáng, luôn tự kiểm chứng số liệu thật trên dữ liệu của mình và sẵn sàng giải thích khi BGK hỏi phản biện. Prompt bên dưới tự động ghép tên đề tài và chỉ số em đã nhập!
+          </p>
+          <div class="banner-tags">
+            <span>✅ Hiểu mới dùng</span>
+            <span>✅ Kiểm chứng số liệu</span>
+            <span>✅ Tự sửa &amp; tùy biến</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="promptsContainer" class="prompts-grid"></div>
+    </section>
+
+    <!-- Section 3: Tự chấm Barem 5/5 -->
+    <section id="section-barem" class="tab-section" hidden>
+      <div class="barem-summary-card">
+        <div>
+          <h2 style="margin:0;font-size:20px;font-weight:800">Tự chấm theo Barem 5/5 (19 tiêu chí)</h2>
+          <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted)">
+            Chọn mức đạt: <strong>Chưa đạt</strong> (0%), <strong>Hoàn thành</strong> (50%), hoặc <strong>Tốt</strong> (100% điểm tiêu chí).
+          </p>
+        </div>
+        <div class="barem-score-box">
+          <small>Tổng điểm ước tính</small>
+          <div class="big"><span id="baremTotalScore">0.00</span> <span style="font-size:15px;font-weight:500;color:#dbeafe">/ 5.00</span></div>
+        </div>
+      </div>
+
+      <div id="baremContainer"></div>
+    </section>
+
+    <!-- Section 4: Cấu trúc thư mục chuẩn -->
+    <section id="section-folder" class="tab-section" hidden>
+      <div class="panel-card">
+        <div class="section-head" style="margin-bottom:16px">
+          <div>
+            <h2>Cấu trúc thư mục lưu trữ chuẩn</h2>
+            <p>Tự động cá nhân hóa theo Họ tên và Tên đề tài của em. Sắp xếp đúng chuẩn giúp thầy/cô và BGK chấm bài nhanh, không thiếu file khi demo.</p>
+          </div>
+          <button type="button" id="btnCopyFolder" class="btn primary">📋 Copy cấu trúc</button>
+        </div>
+
+        <pre id="folderTreeCode" class="codebox"></pre>
+
+        <div class="explain-grid">
+          <div class="explain-item">
+            <div class="fname">data/raw_data.csv</div>
+            <p>Bản gốc chưa chỉnh sửa để chứng minh nguồn dữ liệu minh bạch.</p>
+          </div>
+          <div class="explain-item">
+            <div class="fname">data/clean_data.csv</div>
+            <p>Dữ liệu sạch đã xử lý thiếu, sai kiểu, trùng lặp và tạo cột mới.</p>
+          </div>
+          <div class="explain-item">
+            <div class="fname">eda_and_model.ipynb</div>
+            <p>Notebook ghi lại toàn bộ quá trình EDA, vẽ biểu đồ và huấn luyện ML.</p>
+          </div>
+          <div class="explain-item">
+            <div class="fname">app.py</div>
+            <p>Ứng dụng web Streamlit hiển thị Dashboard và form dự đoán trực tiếp.</p>
+          </div>
+          <div class="explain-item">
+            <div class="fname">model.pkl</div>
+            <p>Lưu mô hình Linear Regression đã train (dùng <code>joblib</code> hoặc <code>pickle</code>).</p>
+          </div>
+          <div class="explain-item">
+            <div class="fname">requirements.txt</div>
+            <p>Liệt kê thư viện để chạy lệnh <code>pip install -r requirements.txt</code>.</p>
+          </div>
+          <div class="explain-item">
+            <div class="fname">SPCK_Presentation.pdf</div>
+            <p>Slide thuyết trình theo mạch Data Story ngắn gọn, rõ nét.</p>
+          </div>
+          <div class="explain-item">
+            <div class="fname">README.md</div>
+            <p>Tóm tắt Problem Statement, câu hỏi thống kê &amp; lệnh <code>streamlit run app.py</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Hồ sơ & Lịch sử Drive -->
+    <section id="section-history" class="tab-section" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Hồ sơ tệp đã nộp &amp; Lịch sử phiên bản</h2>
+          <p>Mọi lần bấm <b>Lưu tiến độ lên Drive</b> hoặc <b>Nộp bài tuần</b> đều tạo một phiên bản mới, không ghi đè bản cũ.</p>
+        </div>
+        <button type="button" id="btnRefreshHistory" class="btn outline small">🔄 Làm mới từ Drive</button>
+      </div>
+
+      <div class="history-grid">
+        <div class="panel-card" style="margin:0">
+          <h3 style="margin:0 0 8px;font-size:16px">📦 Tệp bài làm đã nộp theo tuần</h3>
+          <p class="tiny" style="margin:0 0 12px">Bấm <b>Tải về</b> để lấy lại tệp đã nộp khi chuyển máy tính trên lớp hoặc ở nhà.</p>
+          <div id="submittedFilesContainer"></div>
+        </div>
+
+        <div class="panel-card" style="margin:0">
+          <h3 style="margin:0 0 8px;font-size:16px">🕒 Lịch sử phiên bản tiến độ</h3>
+          <p class="tiny" style="margin:0 0 12px">Chọn một phiên bản cũ để khôi phục lại toàn bộ ghi chú và checklist.</p>
+          <div id="versionsContainer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 Lộ trình 4 tuần SPCK – CSA (Computer Scientist Advanced)</span>
+      <span>Lưu tự động trên trình duyệt &amp; đồng bộ phiên bản bất biến lên Google Drive của giáo viên</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const DEFAULT_CLOUD_API = '';
+    const STORAGE_KEY = 'csa_spck_tracker_v2';
+    const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+    /*PURE*/
+    const WEEKS_DATA = [
+      {
+        id: 'w1',
+        target: 'tuan-1',
+        badge: 'Tuần 1 • Buổi 10',
+        title: 'Chốt đề tài & khung Streamlit',
+        goal: 'Chốt bài toán thực tế, tìm dữ liệu sạch cơ bản và dựng được khung app.py chạy được.',
+        timeSplit: '20\' Chốt đề tài • 30\' Tìm CSV • 50\' Cài venv & khung Streamlit • 20\' Duyệt bài',
+        output: 'Lab10 – CSA',
+        headClass: 'w1',
+        accept: '.csv,.py,.txt,.md,.png,.jpg,.jpeg,.zip',
+        uploadHint: 'Nộp raw_data.csv, ảnh chụp khung app.py hoặc link repo',
+        tasks: [
+          { id: 'w1t1', text: 'Xác định Problem Statement cấp cộng đồng (gia đình, lớp học, trường học, xã hội) và 3–4 câu hỏi thống kê có ý nghĩa.' },
+          { id: 'w1t2', text: 'Tìm và tải dữ liệu mở .csv (kiểm tra số dòng/cột, nguồn uy tín).' },
+          { id: 'w1t3', text: 'Khởi tạo môi trường ảo venv, cài streamlit, pandas, matplotlib, seaborn, scikit-learn.' },
+          { id: 'w1t4', text: 'Dựng khung giao diện app.py (title, sidebar, tabs).' }
+        ]
+      },
+      {
+        id: 'w2',
+        target: 'tuan-2',
+        badge: 'Tuần 2 • Buổi 11',
+        title: 'Tiền xử lý, EDA & biểu đồ',
+        goal: 'Làm sạch dữ liệu trên Notebook, biến đổi cột mới và nhúng biểu đồ lên Dashboard.',
+        timeSplit: '15\' Check Lab10 • 40\' Làm sạch & groupby • 45\' Vẽ biểu đồ & nhúng app • 20\' Review',
+        output: 'Lab11 – CSA',
+        headClass: 'w2',
+        accept: '.csv,.ipynb,.py,.png,.jpg,.jpeg,.zip',
+        uploadHint: 'Nộp clean_data.csv, eda_and_model.ipynb & ảnh Dashboard',
+        tasks: [
+          { id: 'w2t1', text: 'Trên eda_and_model.ipynb: xử lý dữ liệu thiếu, sai kiểu, trùng lặp.' },
+          { id: 'w2t2', text: 'Biến đổi dữ liệu (Data Transformation): tạo ít nhất 1 cột/hàng mới có ý nghĩa.' },
+          { id: 'w2t3', text: 'Lọc – nhóm – sắp xếp (loc/iloc, groupby, sort_values) để tổng hợp dữ liệu.' },
+          { id: 'w2t4', text: 'Vẽ ít nhất 2–4 biểu đồ trực quan hóa trả lời câu hỏi thống kê và xuất clean_data.csv.' },
+          { id: 'w2t5', text: 'Nhúng bảng tổng hợp và biểu đồ lên Streamlit Dashboard.' }
+        ]
+      },
+      {
+        id: 'w3',
+        target: 'tuan-3',
+        badge: 'Tuần 3 • Buổi 12',
+        title: 'Mô hình ML & tính năng tương tác',
+        goal: 'Huấn luyện mô hình Linear Regression, áp dụng thêm hàm/thư viện ngoài và hoàn thiện demo nhập liệu.',
+        timeSplit: '15\' Check Lab11 • 45\' Train/Test & ML • 45\' Form dự đoán Streamlit • 15\' Chốt slide',
+        output: 'Lab12 – CSA',
+        headClass: 'w3',
+        accept: '.py,.pkl,.ipynb,.png,.jpg,.jpeg,.zip',
+        uploadHint: 'Nộp app.py, model.pkl, notebook & ảnh form dự đoán',
+        tasks: [
+          { id: 'w3t1', text: 'Chia tập Train/Test hợp lý trong eda_and_model.ipynb.' },
+          { id: 'w3t2', text: 'Huấn luyện mô hình Linear Regression (đơn biến hoặc đa biến) và đánh giá bằng R2-score, MSE (kiểm tra Overfitting/Underfitting).' },
+          { id: 'w3t3', text: 'Tự tìm hiểu và áp dụng ít nhất 1 hàm/lớp/công nghệ ngoài chương trình qua documentation (ví dụ: plotly, st.metric, st.cache_data, joblib, st.columns).' },
+          { id: 'w3t4', text: 'Nhúng mô hình vào app.py kèm form nhập liệu dự đoán trực tiếp (sliders/number_input).' },
+          { id: 'w3t5', text: 'Kiểm thử ứng dụng chạy mượt không lỗi crash.' }
+        ]
+      },
+      {
+        id: 'w4',
+        target: 'tuan-4',
+        badge: 'Tuần 4 • Buổi 13–14',
+        title: 'Hoàn thiện, Slide & Bảo vệ',
+        goal: 'Đóng gói sản phẩm hoàn chỉnh, luyện thuyết trình Data Story và tự tin bảo vệ trước BGK.',
+        timeSplit: '30\' Soát app & slide • 20\' Góp ý & hỏi thử • 70\' Bảo vệ chính thức trước BGK',
+        output: 'SPCK_Final – CSA',
+        headClass: 'w4',
+        accept: '.pdf,.pptx,.md,.txt,.py,.ipynb,.csv,.pkl,.zip,.png,.jpg',
+        uploadHint: 'Nộp SPCK_Presentation.pdf, README.md, requirements.txt hoặc file .zip toàn bộ dự án',
+        tasks: [
+          { id: 'w4t1', text: 'Hoàn thiện Slide thuyết trình theo cấu trúc Data Story (Vấn đề → Dữ liệu chứng minh → Mô hình & Demo → Kết luận/Hành động).' },
+          { id: 'w4t2', text: 'Đóng gói toàn bộ thư mục dự án, file requirements.txt và README.md.' },
+          { id: 'w4t3', text: 'Luyện tập thuyết trình thử (Rehearsal): phong thái tự tin, giao tiếp mắt, chuẩn bị câu hỏi tương tác với khán giả.' },
+          { id: 'w4t4', text: 'Ôn tập trả lời phản biện: kỹ thuật xử lý dữ liệu, chỉ số hồi quy tuyến tính, và 1 câu hỏi nâng cao từ BGK.' },
+          { id: 'w4t5', text: 'Bảo vệ chính thức & ghi lại phần tự đánh giá bản thân sau góp ý của BGK/khán giả.' }
+        ]
+      }
+    ];
+
+    const BAREM_GROUPS = [
+      {
+        groupName: '1. Tư duy máy tính, tư duy thuật toán',
+        maxScore: 2.0,
+        items: [
+          { id: 'b1', text: 'Xác định vấn đề và đặt câu hỏi thống kê rõ ràng', max: 0.25 },
+          { id: 'b2', text: 'Thu thập dữ liệu phù hợp từ nguồn mở uy tín', max: 0.25 },
+          { id: 'b3', text: 'Làm sạch dữ liệu (giá trị thiếu, sai kiểu, trùng lặp)', max: 0.25 },
+          { id: 'b4', text: 'Biến đổi dữ liệu (Data Transformation) có ý nghĩa', max: 0.25 },
+          { id: 'b5', text: 'Lọc, nhóm (groupby) và sắp xếp (sort_values) dữ liệu', max: 0.25 },
+          { id: 'b6', text: 'Trực quan hóa dữ liệu (tối thiểu 2 biểu đồ phù hợp)', max: 0.25 },
+          { id: 'b7', text: 'Xây dựng và áp dụng mô hình Hồi quy tuyến tính', max: 0.25 },
+          { id: 'b8', text: 'Phân chia tập Train/Test và đánh giá mô hình hợp lý', max: 0.25 }
+        ]
+      },
+      {
+        groupName: '2. Tư duy sáng tạo',
+        maxScore: 0.75,
+        items: [
+          { id: 'b9', text: 'Đề tài giải quyết vấn đề thực tế cấp cộng đồng', max: 0.25 },
+          { id: 'b10', text: 'Sản phẩm sáng tạo, được khán giả đón nhận tốt', max: 0.50 }
+        ]
+      },
+      {
+        groupName: '3. Kỹ năng giao tiếp, hợp tác',
+        maxScore: 1.0,
+        items: [
+          { id: 'b11', text: 'Tự tìm hiểu hàm/lớp/công nghệ ngoài chương trình qua doc', max: 0.25 },
+          { id: 'b12', text: 'Phong thái thuyết trình tự tin, tương tác tốt với khán giả', max: 0.25 },
+          { id: 'b13', text: 'Xây dựng câu chuyện dữ liệu (Data Story) mạch lạc', max: 0.25 },
+          { id: 'b14', text: 'Biết tự đánh giá và rút kinh nghiệm sau góp ý', max: 0.25 }
+        ]
+      },
+      {
+        groupName: '4. Giải quyết vấn đề',
+        maxScore: 0.75,
+        items: [
+          { id: 'b15', text: 'Trả lời đúng câu hỏi kỹ thuật phân tích dữ liệu', max: 0.25 },
+          { id: 'b16', text: 'Trả lời đúng câu hỏi về hồi quy tuyến tính', max: 0.25 },
+          { id: 'b17', text: 'Trả lời tốt 1 câu hỏi nâng cao từ BGK', max: 0.25 }
+        ]
+      },
+      {
+        groupName: '5. Kỹ năng sử dụng máy tính',
+        maxScore: 0.5,
+        items: [
+          { id: 'b18', text: 'Thiết kế ứng dụng Streamlit logic, dễ dùng và thẩm mỹ', max: 0.25 },
+          { id: 'b19', text: 'Sử dụng định dạng Notebook (.ipynb) để phân tích dữ liệu', max: 0.25 }
+        ]
+      }
+    ];
+
+    const PROMPTS_META = [
+      { id: 'p1', week: 'Tuần 1', title: 'Ý tưởng & Câu hỏi thống kê', icon: '💡' },
+      { id: 'p2', week: 'Tuần 2', title: 'Làm sạch dữ liệu & tạo cột mới với pandas', icon: '🧹' },
+      { id: 'p3', week: 'Tuần 2–3', title: 'Sửa lỗi & nâng cấp biểu đồ/Streamlit ngoài chương trình', icon: '🛠️' },
+      { id: 'p4', week: 'Tuần 3–4', title: 'Giải thích mô hình Linear Regression & luyện phản biện BGK', icon: '🎤' }
+    ];
+
+    function defState() {
+      return {
+        f: {
+          studentName: '',
+          projectName: '',
+          projectLink: ''
+        },
+        tasks: {},
+        barem: {},
+        weeks: {
+          w1: { problem: '', questions: '', dataSource: '', links: '' },
+          w2: { cleaningSteps: '', newColumns: '', chartInsights: '', links: '' },
+          w3: { mlFeatures: '', r2Score: '', mseScore: '', extraTech: '', links: '' },
+          w4: { dataStory: '', defensePrep: '', selfReflection: '', links: '' }
+        },
+        aiLogs: { w1: '', w2: '', w3: '', w4: '' },
+        submissions: {}
+      };
+    }
+
+    function normalizeKey(str, sep) {
+      var joiner = typeof sep === 'string' ? sep : '_';
+      var out = String(str || '')
+        .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .replace(/[^A-Za-z0-9]+/g, joiner);
+      if (joiner) {
+        var escJoiner = joiner.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        out = out.replace(new RegExp('^' + escJoiner + '+|' + escJoiner + '+$', 'g'), '');
+      }
+      return out;
+    }
+
+    function calcBarem(st) {
+      var barem = (st && st.barem) ? st.barem : {};
+      var total = 0;
+      var groupScores = {};
+      for (var g = 0; g < BAREM_GROUPS.length; g++) {
+        var grp = BAREM_GROUPS[g];
+        var sub = 0;
+        for (var i = 0; i < grp.items.length; i++) {
+          var it = grp.items[i];
+          var lvl = barem[it.id] || 'none';
+          if (lvl === 'good') sub += it.max;
+          else if (lvl === 'done') sub += it.max * 0.5;
+        }
+        groupScores[g] = Math.round(sub * 100) / 100;
+        total += sub;
+      }
+      return {
+        total: Math.round(total * 100) / 100,
+        groupScores: groupScores
+      };
+    }
+
+    function calcProgress(st) {
+      var tasks = (st && st.tasks) ? st.tasks : {};
+      var totalTasks = 0;
+      var doneTasks = 0;
+      var weeksRemaining = 0;
+      var byWeek = {};
+      for (var w = 0; w < WEEKS_DATA.length; w++) {
+        var wk = WEEKS_DATA[w];
+        var wkDone = 0;
+        for (var t = 0; t < wk.tasks.length; t++) {
+          totalTasks += 1;
+          if (tasks[wk.tasks[t].id]) {
+            doneTasks += 1;
+            wkDone += 1;
+          }
+        }
+        if (wkDone < wk.tasks.length) weeksRemaining += 1;
+        byWeek[wk.id] = {
+          done: wkDone,
+          total: wk.tasks.length,
+          pct: wk.tasks.length ? Math.round((wkDone / wk.tasks.length) * 100) : 0
+        };
+      }
+      var pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+      return {
+        totalTasks: totalTasks,
+        doneTasks: doneTasks,
+        pct: pct,
+        weeksRemaining: weeksRemaining,
+        byWeek: byWeek
+      };
+    }
+
+    function analyzeR2(r2Str) {
+      var raw = String(r2Str || '').trim().replace(',', '.');
+      if (!raw) return { level: 'muted', text: 'Chưa nhập R²-score (thang 0 → 1)' };
+      var val = Number(raw);
+      if (isNaN(val) || val < -5 || val > 1.0001) {
+        return { level: 'bad', text: 'Giá trị R² chưa hợp lệ (thường nằm trong khoảng 0.00 đến 1.00)' };
+      }
+      if (val >= 0.7) {
+        return { level: 'good', text: 'R² = ' + val.toFixed(2) + ' · Mô hình giải thích tốt xu hướng dữ liệu (kiểm tra thêm R² trên tập Test để tránh Overfitting).' };
+      }
+      if (val >= 0.4) {
+        return { level: 'mid', text: 'R² = ' + val.toFixed(2) + ' · Mức khá/trung bình; thử thêm cột đặc trưng (feature) hoặc loại outlier.' };
+      }
+      return { level: 'bad', text: 'R² = ' + val.toFixed(2) + ' · Độ chính xác còn thấp; kiểm tra lại biến X, làm sạch outlier hoặc đổi đặc trưng đầu vào.' };
+    }
+
+    function buildDynamicPrompt(promptId, st) {
+      st = st || defState();
+      var f = st.f || {};
+      var wks = st.weeks || {};
+      var project = String(f.projectName || '').trim() || '[Ghi tên đề tài/chủ đề]';
+      var dataSrc = (wks.w1 && String(wks.w1.dataSource || '').trim()) || '[liệt kê tên cột và kiểu dữ liệu]';
+      var r2 = (wks.w3 && String(wks.w3.r2Score || '').trim()) || '[giá trị R2]';
+      var mse = (wks.w3 && String(wks.w3.mseScore || '').trim()) || '[giá trị MSE]';
+
+      if (promptId === 'p1') {
+        return 'Tôi là học sinh đang làm dự án phân tích dữ liệu (SPCK khóa CSA) với đề tài: "' + project + '". Hãy gợi ý giúp tôi:\n' +
+          '1. Một Problem Statement ngắn gọn gắn với vấn đề cộng đồng.\n' +
+          '2. Bốn câu hỏi thống kê cụ thể có thể trả lời được bằng dữ liệu bảng (.csv).\n' +
+          '3. Tên các cột dữ liệu nên tìm kiếm trên Kaggle hoặc Open Data.';
+      }
+      if (promptId === 'p2') {
+        return 'Tôi đang dùng pandas để làm sạch tập dữ liệu (' + dataSrc + ') cho đề tài "' + project + '". Hãy hướng dẫn từng bước:\n' +
+          '1. Cách kiểm tra và xử lý giá trị thiếu, sai kiểu dữ liệu, dòng trùng lặp.\n' +
+          '2. Gợi ý 2 ý tưởng tạo cột mới (Data Transformation) có ý nghĩa phân tích.\n' +
+          '3. Ví dụ lệnh groupby và sort_values kèm giải thích dễ hiểu từng dòng code.';
+      }
+      if (promptId === 'p3') {
+        return 'Tôi đang xây dựng ứng dụng Streamlit cho đề tài "' + project + '" và gặp lỗi sau khi chạy Streamlit / matplotlib:\n' +
+          '"[Dán thông báo lỗi và đoạn code ngắn]".\n' +
+          'Hãy giải thích nguyên nhân lỗi bằng ngôn ngữ dễ hiểu, cách sửa, và gợi ý thêm 1 hàm/tính năng nâng cao từ documentation chính thức (ví dụ st.metric, st.cache_data, plotly) kèm cách dùng đơn giản để tôi tự đọc hiểu.';
+      }
+      return 'Tôi đã huấn luyện mô hình Linear Regression cho đề tài "' + project + '" với R2-score = ' + r2 + ', MSE = ' + mse + '. Hãy giúp tôi:\n' +
+        '1. Giải thích ý nghĩa các chỉ số này theo ngôn ngữ đời thường để đưa vào slide.\n' +
+        '2. Kiểm tra dấu hiệu Overfitting/Underfitting.\n' +
+        '3. Đóng vai Ban Giám Khảo hỏi tôi 3 câu phản biện (1 câu xử lý dữ liệu, 1 câu hồi quy tuyến tính, 1 câu nâng cao thực tế).';
+    }
+
+    function buildFolderTree(st) {
+      st = st || defState();
+      var f = st.f || {};
+      var studentPart = normalizeKey(f.studentName, '') || '[HoTen]';
+      var projectPart = normalizeKey(f.projectName, '_') || '[TenDeTai]';
+      return 'CSA_SPCK_' + studentPart + '_' + projectPart + '/\n' +
+        '├── data/\n' +
+        '│   ├── raw_data.csv           # Dữ liệu gốc thu thập từ nguồn mở\n' +
+        '│   └── clean_data.csv         # Dữ liệu sau khi làm sạch & tạo cột mới\n' +
+        '├── notebooks/\n' +
+        '│   └── eda_and_model.ipynb    # Notebook phân tích, EDA, groupby & train/test\n' +
+        '├── app.py                     # Mã nguồn chính của ứng dụng Streamlit\n' +
+        '├── model.pkl                  # File lưu mô hình scikit-learn đã huấn luyện\n' +
+        '├── requirements.txt           # Danh sách thư viện (streamlit, pandas, sklearn...)\n' +
+        '├── slides/\n' +
+        '│   └── SPCK_Presentation.pdf  # Slide thuyết trình theo cấu trúc Data Story\n' +
+        '└── README.md                  # Problem Statement, câu hỏi thống kê & hướng dẫn chạy';
+    }
+
+    function buildReportText(st) {
+      st = st || defState();
+      var f = st.f || {};
+      var prog = calcProgress(st);
+      var barem = calcBarem(st);
+      var lines = [
+        'BÁO CÁO TIẾN ĐỘ SPCK – KHÓA CSA (COMPUTER SCIENTIST ADVANCED)',
+        '==============================================================',
+        'Họ và tên: ' + (String(f.studentName || '').trim() || '(Chưa nhập)'),
+        'Tên đề tài: ' + (String(f.projectName || '').trim() || '(Chưa nhập)'),
+        'Link GitHub/Demo: ' + (String(f.projectLink || '').trim() || '(Chưa nhập)'),
+        'Tiến độ tổng thể: ' + prog.doneTasks + '/' + prog.totalTasks + ' việc (' + prog.pct + '%)',
+        'Điểm tự chấm Barem: ' + barem.total.toFixed(2) + ' / 5.00',
+        ''
+      ];
+
+      for (var w = 0; w < WEEKS_DATA.length; w++) {
+        var wk = WEEKS_DATA[w];
+        var subStatus = (st.submissions && st.submissions[wk.target]) ? (' · Đã nộp: ' + st.submissions[wk.target]) : '';
+        lines.push('[' + wk.badge + '] ' + wk.title + ' (Đầu ra: ' + wk.output + subStatus + ')');
+        for (var t = 0; t < wk.tasks.length; t++) {
+          var task = wk.tasks[t];
+          var isDone = !!(st.tasks && st.tasks[task.id]);
+          lines.push('  ' + (isDone ? '[x]' : '[ ]') + ' ' + task.text);
+        }
+        var aiNote = st.aiLogs && String(st.aiLogs[wk.id] || '').trim();
+        if (aiNote) lines.push('  * Nhật ký AI: ' + aiNote);
+        lines.push('');
+      }
+      return lines.join('\n');
+    }
+    /*ENDPURE*/
+
+    // =========================================================
+    // APPLICATION STATE & CLOUD SYNC
+    // =========================================================
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const $ = (id) => document.getElementById(id);
+
+    let S = defState();
+    let CLOUD = {
+      loadedStudentKey: '',
+      latestVersion: '',
+      updatedAt: '',
+      dirty: false,
+      versions: [],
+      filesByWeek: { 'tuan-1': [], 'tuan-2': [], 'tuan-3': [], 'tuan-4': [] },
+      pendingFiles: { 'tuan-1': [], 'tuan-2': [], 'tuan-3': [], 'tuan-4': [] }
+    };
+    let activeWeekFilter = 'all';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = $('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    async function copyText(text, okMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(okMsg || 'Đã sao chép!');
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const sx = window.scrollX || 0, sy = window.scrollY || 0;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;top:0;left:0;font-size:16px';
+        document.body.appendChild(ta);
+        ta.focus({ preventScroll: true });
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if ((window.scrollY || 0) !== sy) { try { window.scrollTo(sx, sy); } catch (e) {} }
+        showToast(ok ? (okMsg || 'Đã sao chép!') : 'Không thể sao chép tự động.');
+        return ok;
+      } catch (e) {
+        showToast('Không thể sao chép tự động.');
+        return false;
+      }
+    }
+
+    function mergeState(raw) {
+      const d = defState();
+      if (!raw || typeof raw !== 'object') return d;
+      // Support importing v1 flat format smoothly if present
+      const fIn = raw.f || {};
+      d.f = {
+        studentName: String(fIn.studentName != null ? fIn.studentName : (raw.studentName || '')),
+        projectName: String(fIn.projectName != null ? fIn.projectName : (raw.projectName || '')),
+        projectLink: String(fIn.projectLink != null ? fIn.projectLink : (raw.projectLink || ''))
+      };
+      d.tasks = (raw.tasks && typeof raw.tasks === 'object') ? { ...raw.tasks } : {};
+      d.barem = (raw.barem && typeof raw.barem === 'object') ? { ...raw.barem } : {};
+      d.submissions = (raw.submissions && typeof raw.submissions === 'object') ? { ...raw.submissions } : {};
+      const wIn = raw.weeks || {};
+      ['w1', 'w2', 'w3', 'w4'].forEach((wk) => {
+        d.weeks[wk] = { ...d.weeks[wk], ...(wIn[wk] || {}) };
+      });
+      d.aiLogs = { ...d.aiLogs, ...(raw.aiLogs || {}) };
+      return d;
+    }
+
+    function loadLocal() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) S = mergeState(JSON.parse(saved));
+      } catch (e) {}
+    }
+
+    function saveLocal(markDirty) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
+      if (markDirty) {
+        CLOUD.dirty = true;
+        updateCloudPills();
+      }
+    }
+
+    function isCloudConfigured() {
+      return typeof DEFAULT_CLOUD_API === 'string' && DEFAULT_CLOUD_API.trim().startsWith('https://');
+    }
+
+    function updateCloudPills() {
+      const pill = $('cloudStatusPill');
+      const btn = $('btnSaveTop');
+      const verInfo = $('cloudVersionInfo');
+      const note = $('cloudNoteText');
+      if (!isCloudConfigured()) {
+        if (pill) { pill.textContent = 'Chế độ cục bộ'; pill.className = 'save-pill'; }
+        if (btn) btn.classList.remove('dirty');
+        if (verInfo) verInfo.textContent = 'Chưa gắn Web App URL';
+        if (note) note.innerHTML = '💾 Tiến độ tự động lưu trên máy. Để lưu về Google Drive, thầy/cô cần cấu hình <code>DEFAULT_CLOUD_API</code> theo <code>DEPLOY_GUIDE.md</code>.';
+        return;
+      }
+      if (CLOUD.dirty) {
+        if (pill) { pill.textContent = 'Chưa lưu lên Drive'; pill.className = 'save-pill dirty'; }
+        if (btn) btn.classList.add('dirty');
+      } else if (CLOUD.latestVersion) {
+        if (pill) { pill.textContent = 'Đã đồng bộ ' + CLOUD.latestVersion; pill.className = 'save-pill saved'; }
+        if (btn) btn.classList.remove('dirty');
+      } else {
+        if (pill) { pill.textContent = 'Sẵn sàng đồng bộ'; pill.className = 'save-pill'; }
+        if (btn) btn.classList.remove('dirty');
+      }
+      if (verInfo) {
+        verInfo.textContent = CLOUD.latestVersion
+          ? ('Phiên bản: ' + CLOUD.latestVersion + (CLOUD.updatedAt ? ' · ' + CLOUD.updatedAt : ''))
+          : 'Chưa tải hồ sơ Drive';
+      }
+    }
+
+    async function postCloud(payload) {
+      if (!isCloudConfigured()) {
+        throw new Error('Chưa cấu hình URL Google Apps Script (DEFAULT_CLOUD_API). Dữ liệu vẫn được lưu an toàn trên trình duyệt!');
+      }
+      const res = await fetch(DEFAULT_CLOUD_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let json;
+      try { json = JSON.parse(text); } catch (e) { throw new Error('Phản hồi từ Apps Script không hợp lệ.'); }
+      if (!json || json.ok === false) throw new Error((json && json.error) || 'Lỗi máy chủ Apps Script.');
+      return json;
+    }
+
+    async function loadStudentFromCloud() {
+      const name = String($('studentName').value || S.f.studentName || '').trim();
+      if (name.length < 2) {
+        showToast('Em hãy nhập Họ và tên đầy đủ (tối thiểu 2 ký tự).');
+        return;
+      }
+      S.f.studentName = name;
+      saveLocal(false);
+      if (!isCloudConfigured()) {
+        showToast('Đang chạy chế độ cục bộ (chưa gắn Apps Script URL).');
+        return;
+      }
+      const btn = $('btnLoadStudent');
+      btn.disabled = true;
+      btn.textContent = 'Đang tải...';
+      try {
+        const res = await postCloud({ action: 'load_student', studentName: name });
+        if (res.state) {
+          S = mergeState(res.state);
+          S.f.studentName = res.studentName || name;
+          saveLocal(false);
+        }
+        CLOUD.loadedStudentKey = res.studentKey || '';
+        CLOUD.latestVersion = res.latestVersion || '';
+        CLOUD.updatedAt = res.updatedAt || '';
+        CLOUD.versions = Array.isArray(res.versions) ? res.versions : [];
+        CLOUD.filesByWeek = res.filesByWeek || { 'tuan-1': [], 'tuan-2': [], 'tuan-3': [], 'tuan-4': [] };
+        CLOUD.dirty = false;
+        syncHeaderInputs();
+        renderAll();
+        showToast(res.created ? ('Đã tạo hồ sơ Drive mới cho ' + S.f.studentName) : ('Đã tải hồ sơ ' + CLOUD.latestVersion + ' từ Drive!'));
+      } catch (e) {
+        showToast(e.message || 'Không tải được hồ sơ từ Drive.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Tải / Tạo hồ sơ';
+      }
+    }
+
+    async function saveVersionToCloud() {
+      const name = String(S.f.studentName || $('studentName').value || '').trim();
+      if (name.length < 2) {
+        showToast('Hãy nhập Họ và tên ở đầu trang trước khi lưu lên Drive.');
+        return;
+      }
+      S.f.studentName = name;
+      saveLocal(false);
+      if (!isCloudConfigured()) {
+        showToast('Đã lưu cục bộ trên trình duyệt (chưa gắn URL Google Apps Script).');
+        return;
+      }
+      const btn = $('btnSaveTop');
+      btn.disabled = true;
+      try {
+        const res = await postCloud({
+          action: 'save_version',
+          studentName: name,
+          projectName: S.f.projectName || '',
+          state: S
+        });
+        CLOUD.latestVersion = res.version || CLOUD.latestVersion;
+        CLOUD.updatedAt = res.savedAt || '';
+        CLOUD.versions = Array.isArray(res.versions) ? res.versions : CLOUD.versions;
+        CLOUD.filesByWeek = res.filesByWeek || CLOUD.filesByWeek;
+        CLOUD.dirty = false;
+        updateCloudPills();
+        renderHistory();
+        showToast('Đã lưu phiên bản ' + CLOUD.latestVersion + ' lên Google Drive!');
+      } catch (e) {
+        showToast(e.message || 'Không lưu được lên Drive.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const idx = result.indexOf(',');
+          resolve({
+            name: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            size: file.size,
+            base64: idx >= 0 ? result.slice(idx + 1) : result
+          });
+        };
+        reader.onerror = () => reject(new Error('Không đọc được tệp ' + file.name));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitWeekToCloud(weekId, target) {
+      const name = String(S.f.studentName || $('studentName').value || '').trim();
+      if (name.length < 2) {
+        showToast('Hãy nhập Họ và tên ở đầu trang trước khi nộp bài!');
+        return;
+      }
+      const wkData = S.weeks[weekId] || {};
+      const pending = CLOUD.pendingFiles[target] || [];
+      const links = String(wkData.links || '').trim();
+      if (!pending.length && !links) {
+        showToast('Em hãy chọn ít nhất 1 tệp bài làm hoặc dán link bài làm trước khi nộp.');
+        return;
+      }
+      if (!isCloudConfigured()) {
+        S.submissions[target] = 'Đã ghi nhận cục bộ (' + new Date().toLocaleDateString('vi-VN') + ')';
+        saveLocal(false);
+        renderWeeks();
+        showToast('Đã lưu trạng thái nộp cục bộ (gắn Apps Script URL để đẩy tệp lên Drive).');
+        return;
+      }
+
+      const btn = document.querySelector('[data-submit-week="' + target + '"]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Đang tải lên Drive...'; }
+      try {
+        const encodedFiles = [];
+        for (let i = 0; i < pending.length; i++) {
+          if (pending[i].size > MAX_FILE_BYTES) {
+            throw new Error('Tệp "' + pending[i].name + '" vượt quá 10 MB. Hãy nén nhỏ hoặc dán link!');
+          }
+          encodedFiles.push(await readFileAsBase64(pending[i]));
+        }
+        const res = await postCloud({
+          action: 'submit_week',
+          target: target,
+          studentName: name,
+          projectName: S.f.projectName || '',
+          links: links,
+          aiLog: (S.aiLogs && S.aiLogs[weekId]) || '',
+          files: encodedFiles,
+          state: S
+        });
+        CLOUD.latestVersion = res.version || CLOUD.latestVersion;
+        CLOUD.updatedAt = res.submittedAt || '';
+        CLOUD.versions = Array.isArray(res.versions) ? res.versions : CLOUD.versions;
+        CLOUD.filesByWeek = res.filesByWeek || CLOUD.filesByWeek;
+        CLOUD.pendingFiles[target] = [];
+        CLOUD.dirty = false;
+        S.submissions[target] = (res.version || 'OK') + ' (' + (res.submittedAt || '') + ')';
+        saveLocal(false);
+        renderWeeks();
+        renderHistory();
+        updateCloudPills();
+        showToast('Đã nộp ' + target.toUpperCase() + ' (' + (res.filesCount || 0) + ' mục) · ' + (res.version || ''));
+      } catch (e) {
+        showToast(e.message || 'Nộp bài thất bại.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '📤 Nộp bài lên Drive'; }
+      }
+    }
+
+    async function downloadDriveFile(fileId, btnEl) {
+      const name = String(S.f.studentName || '').trim();
+      if (!name || !fileId) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Đang tải...'; }
+      try {
+        const res = await postCloud({ action: 'get_file', studentName: name, fileId: fileId });
+        const bin = atob(res.base64 || '');
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: res.mimeType || 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = res.name || 'download';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        showToast(e.message || 'Không tải được tệp.');
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Tải về'; }
+      }
+    }
+
+    async function restoreVersionFromCloud(fileId) {
+      const name = String(S.f.studentName || '').trim();
+      if (!name || !fileId) return;
+      try {
+        const res = await postCloud({ action: 'load_version', studentName: name, fileId: fileId });
+        if (res.state) {
+          S = mergeState(res.state);
+          saveLocal(true);
+          syncHeaderInputs();
+          renderAll();
+          showToast('Đã khôi phục nội dung từ ' + (res.fileName || 'phiên bản cũ') + '. Hãy bấm Lưu nếu muốn chốt thành bản mới nhất!');
+        }
+      } catch (e) {
+        showToast(e.message || 'Không khôi phục được phiên bản.');
+      }
+    }
+
+    // =========================================================
+    // RENDERING FUNCTIONS
+    // =========================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach((sec) => { sec.hidden = true; });
+      document.querySelectorAll('.tab-btn').forEach((btn) => { btn.classList.remove('tab-active'); });
+      const sec = $('section-' + tabName);
+      const btn = $('tab-' + tabName);
+      if (sec) sec.hidden = false;
+      if (btn) btn.classList.add('tab-active');
+    }
+
+    function renderWeekWorkspaceFields(wk) {
+      const d = (S.weeks && S.weeks[wk.id]) || {};
+      if (wk.id === 'w1') {
+        return `
+          <div class="ws-box">
+            <div class="ws-box-title">📝 Phiếu thực hành Tuần 1 (Lab10)</div>
+            <div class="ws-fields">
+              <div class="field">
+                <label>Problem Statement (vấn đề cộng đồng muốn giải quyết)</label>
+                <textarea data-wk="w1" data-field="problem" placeholder="Ví dụ: Học sinh THPT thường chưa biết yếu tố nào ảnh hưởng mạnh nhất đến điểm thi...">${esc(d.problem || '')}</textarea>
+              </div>
+              <div class="field">
+                <label>3–4 câu hỏi thống kê cần trả lời bằng dữ liệu</label>
+                <textarea data-wk="w1" data-field="questions" placeholder="- Trung bình điểm theo thời gian tự học?&#10;- Có sự khác biệt giữa các nhóm...">${esc(d.questions || '')}</textarea>
+              </div>
+              <div class="field">
+                <label>Nguồn bộ dữ liệu .csv &amp; quy mô (số dòng, số cột)</label>
+                <input type="text" data-wk="w1" data-field="dataSource" value="${esc(d.dataSource || '')}" placeholder="Ví dụ: Kaggle Student Performance (1000 dòng, 8 cột)" />
+              </div>
+            </div>
+          </div>`;
+      }
+      if (wk.id === 'w2') {
+        return `
+          <div class="ws-box">
+            <div class="ws-box-title">🧹 Phiếu thực hành Tuần 2 (Lab11)</div>
+            <div class="ws-fields">
+              <div class="field">
+                <label>Các bước làm sạch dữ liệu đã làm (giá trị thiếu, sai kiểu, trùng lặp)</label>
+                <textarea data-wk="w2" data-field="cleaningSteps" placeholder="Ví dụ: Xóa 12 dòng NaN, đổi cột Date sang datetime, drop_duplicates()...">${esc(d.cleaningSteps || '')}</textarea>
+              </div>
+              <div class="field">
+                <label>Cột mới đã tạo (Data Transformation) &amp; phép nhóm groupby/sort_values</label>
+                <input type="text" data-wk="w2" data-field="newColumns" value="${esc(d.newColumns || '')}" placeholder="Ví dụ: Tạo cột Avg_Score, groupby('Gender').mean().sort_values(...)" />
+              </div>
+              <div class="field">
+                <label>Kết luận chính rút ra từ 2–4 biểu đồ</label>
+                <textarea data-wk="w2" data-field="chartInsights" placeholder="Ví dụ: Biểu đồ scatter cho thấy số giờ ôn tập tương quan thuận với điểm Toán...">${esc(d.chartInsights || '')}</textarea>
+              </div>
+            </div>
+          </div>`;
+      }
+      if (wk.id === 'w3') {
+        const r2Info = analyzeR2(d.r2Score || '');
+        return `
+          <div class="ws-box">
+            <div class="ws-box-title">🤖 Phiếu thực hành Tuần 3 (Lab12)</div>
+            <div class="ws-fields">
+              <div class="field">
+                <label>Biến đầu vào (X), biến mục tiêu (y) &amp; tỷ lệ Train/Test</label>
+                <input type="text" data-wk="w3" data-field="mlFeatures" value="${esc(d.mlFeatures || '')}" placeholder="Ví dụ: X = [StudyHours, Attendance], y = FinalScore (80/20)" />
+              </div>
+              <div class="ws-row2">
+                <div class="field">
+                  <label>Chỉ số R²-score (Test)</label>
+                  <input type="text" data-wk="w3" data-field="r2Score" value="${esc(d.r2Score || '')}" placeholder="Ví dụ: 0.78" />
+                </div>
+                <div class="field">
+                  <label>Chỉ số MSE (Test)</label>
+                  <input type="text" data-wk="w3" data-field="mseScore" value="${esc(d.mseScore || '')}" placeholder="Ví dụ: 14.25" />
+                </div>
+              </div>
+              <div id="r2DiagBadge" class="r2-badge ${r2Info.level}">${esc(r2Info.text)}</div>
+              <div class="field">
+                <label>Hàm / thư viện ngoài chương trình đã tự tìm hiểu qua doc</label>
+                <input type="text" data-wk="w3" data-field="extraTech" value="${esc(d.extraTech || '')}" placeholder="Ví dụ: plotly.express, st.cache_data, joblib..." />
+              </div>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="ws-box">
+          <div class="ws-box-title">🎤 Phiếu chuẩn bị Bảo vệ Tuần 4 (SPCK_Final)</div>
+          <div class="ws-fields">
+            <div class="field">
+              <label>Tóm tắt Data Story 4 hồi (Vấn đề → Dữ liệu → Mô hình &amp; Demo → Hành động)</label>
+              <textarea data-wk="w4" data-field="dataStory" placeholder="Tóm tắt mạch kể chuyện trong Slide của em...">${esc(d.dataStory || '')}</textarea>
+            </div>
+            <div class="field">
+              <label>Chuẩn bị trả lời 3 câu phản biện BGK (Xử lý dữ liệu, Hồi quy tuyến tính, Câu hỏi nâng cao)</label>
+              <textarea data-wk="w4" data-field="defensePrep" placeholder="Ghi nhanh ý trả lời để không bị khớp khi BGK hỏi...">${esc(d.defensePrep || '')}</textarea>
+            </div>
+            <div class="field">
+              <label>Tự đánh giá &amp; rút kinh nghiệm sau khi chạy thử / bảo vệ</label>
+              <input type="text" data-wk="w4" data-field="selfReflection" value="${esc(d.selfReflection || '')}" placeholder="Điểm làm tốt &amp; điểm cần cải thiện thêm..." />
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderWeeks() {
+      const container = $('weeksContainer');
+      if (!container) return;
+      const visibleWeeks = activeWeekFilter === 'all'
+        ? WEEKS_DATA
+        : WEEKS_DATA.filter((w) => w.id === activeWeekFilter);
+      container.classList.toggle('single-focus', activeWeekFilter !== 'all');
+
+      const prog = calcProgress(S);
+      container.innerHTML = visibleWeeks.map((wk) => {
+        const wStat = prog.byWeek[wk.id];
+        const tasksHtml = wk.tasks.map((task) => {
+          const checked = !!(S.tasks && S.tasks[task.id]);
+          return `
+            <label class="task-item ${checked ? 'done' : ''}">
+              <input type="checkbox" data-task-id="${task.id}" ${checked ? 'checked' : ''} />
+              <span class="task-text">${esc(task.text)}</span>
+            </label>`;
+        }).join('');
+
+        const pending = CLOUD.pendingFiles[wk.target] || [];
+        const pendingChips = pending.map((f, idx) =>
+          `<span class="file-chip">📄 ${esc(f.name)} (${Math.max(1, Math.round(f.size / 1024))} KB) <button type="button" data-rm-file="${wk.target}" data-idx="${idx}" style="border:0;background:transparent;color:var(--red);font-weight:800;padding:0">×</button></span>`
+        ).join('');
+        const subInfo = S.submissions && S.submissions[wk.target];
+        const wkData = (S.weeks && S.weeks[wk.id]) || {};
+
+        return `
+          <article class="week-card" data-week-card="${wk.id}">
+            <div class="week-head ${wk.headClass}">
+              <div class="week-meta-row">
+                <span class="week-badge">${esc(wk.badge)}</span>
+                <span class="week-badge">${wStat.done}/${wStat.total} (${wStat.pct}%)</span>
+              </div>
+              <h3>${esc(wk.title)}</h3>
+              <p>${esc(wk.goal)}</p>
+            </div>
+            <div class="week-body">
+              <div class="time-split">⏱️ <strong>Phân bổ 120 phút:</strong> ${esc(wk.timeSplit)}</div>
+              <div class="task-list">${tasksHtml}</div>
+
+              ${renderWeekWorkspaceFields(wk)}
+
+              <div class="ai-log-box">
+                <label for="aiLog-${wk.id}">🤖 Nhật ký dùng AI ${esc(wk.badge)} (đã hỏi gì &amp; tự hiểu/sửa lại gì?)</label>
+                <textarea id="aiLog-${wk.id}" data-ai-log="${wk.id}" placeholder="Ví dụ: Hỏi AI cách xử lý cột Date bị lỗi định dạng, đã đọc hiểu hàm pd.to_datetime(errors='coerce')...">${esc((S.aiLogs && S.aiLogs[wk.id]) || '')}</textarea>
+              </div>
+
+              <div class="submit-box">
+                <div class="submit-head">
+                  <b>📤 Nộp bài ${esc(wk.output)} về Drive</b>
+                  <span class="pill ${subInfo ? 'ok' : 'muted'}">${subInfo ? ('Đã nộp · ' + esc(subInfo)) : 'Chưa nộp'}</span>
+                </div>
+                <div class="tiny">${esc(wk.uploadHint)} (tối đa 10 MB/tệp).</div>
+                <div class="file-input-wrap">
+                  <input type="file" multiple accept="${esc(wk.accept)}" data-file-picker="${wk.target}" style="font-size:12px;max-width:100%" />
+                </div>
+                <div class="file-chip-list">${pendingChips}</div>
+                <div class="field" style="margin-top:8px">
+                  <label>Link Google Drive / GitHub bổ sung (nếu file .csv &gt; 10 MB hoặc nộp link repo)</label>
+                  <input type="url" data-wk="${wk.id}" data-field="links" value="${esc(wkData.links || '')}" placeholder="https://github.com/... hoặc link Drive" />
+                </div>
+                <div class="actions">
+                  <button type="button" class="btn primary small" data-submit-week="${wk.target}" data-week-id="${wk.id}">📤 Nộp bài lên Drive</button>
+                </div>
+              </div>
+
+              <div class="week-footer">
+                <span class="tiny" style="font-weight:700">Đầu ra bắt buộc:</span>
+                <span class="output-tag">📦 ${esc(wk.output)}</span>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderPrompts() {
+      const container = $('promptsContainer');
+      if (!container) return;
+      container.innerHTML = PROMPTS_META.map((p) => {
+        const body = buildDynamicPrompt(p.id, S);
+        return `
+          <article class="prompt-card">
+            <div class="prompt-head">
+              <div class="prompt-title-wrap">
+                <div class="prompt-icon">${p.icon}</div>
+                <div>
+                  <div class="prompt-week">${esc(p.week)}</div>
+                  <h3 class="prompt-title">${esc(p.title)}</h3>
+                </div>
+              </div>
+              <button type="button" class="btn outline small" data-copy-prompt="${p.id}">📋 Copy</button>
+            </div>
+            <div class="prompt-body">${esc(body)}</div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderBarem() {
+      const container = $('baremContainer');
+      if (!container) return;
+      const baremRes = calcBarem(S);
+      container.innerHTML = BAREM_GROUPS.map((group, gIdx) => {
+        const gScore = baremRes.groupScores[gIdx] || 0;
+        const rowsHtml = group.items.map((item) => {
+          const level = (S.barem && S.barem[item.id]) || 'none';
+          return `
+            <div class="barem-row">
+              <div>
+                <div class="barem-text">${esc(item.text)}</div>
+                <div class="barem-max">Tối đa: ${item.max.toFixed(2)} đ</div>
+              </div>
+              <div class="barem-btns">
+                <button type="button" class="barem-btn ${level === 'none' ? 'active-none' : ''}" data-barem-id="${item.id}" data-barem-lvl="none">Chưa đạt</button>
+                <button type="button" class="barem-btn ${level === 'done' ? 'active-done' : ''}" data-barem-id="${item.id}" data-barem-lvl="done">Hoàn thành</button>
+                <button type="button" class="barem-btn ${level === 'good' ? 'active-good' : ''}" data-barem-id="${item.id}" data-barem-lvl="good">Tốt</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="barem-group">
+            <div class="barem-group-head">
+              <h3>${esc(group.groupName)}</h3>
+              <span class="pill indigo">${gScore.toFixed(2)} / ${group.maxScore.toFixed(2)} đ</span>
+            </div>
+            <div>${rowsHtml}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderFolderTree() {
+      const el = $('folderTreeCode');
+      if (el) el.textContent = buildFolderTree(S);
+    }
+
+    function renderHistory() {
+      const filesEl = $('submittedFilesContainer');
+      const versEl = $('versionsContainer');
+      if (filesEl) {
+        const wkLabels = {
+          'tuan-1': 'Tuần 1 · Lab10',
+          'tuan-2': 'Tuần 2 · Lab11',
+          'tuan-3': 'Tuần 3 · Lab12',
+          'tuan-4': 'Tuần 4 · SPCK_Final'
+        };
+        let total = 0;
+        const blocks = Object.keys(wkLabels).map((wk) => {
+          const list = (CLOUD.filesByWeek && CLOUD.filesByWeek[wk]) || [];
+          total += list.length;
+          if (!list.length) return '';
+          const rows = list.map((f) => `
+            <div class="file-item">
+              <div class="file-meta">
+                <span class="ver-badge">${esc(f.version || 'v')}</span>
+                <b>${esc(f.name)}</b>
+                <span class="tiny">${Math.max(1, Math.round((f.size || 0) / 1024))} KB · ${esc(f.uploadedAt || '')}</span>
+              </div>
+              <button type="button" class="btn outline small" data-download-file="${esc(f.id)}">Tải về</button>
+            </div>`).join('');
+          return `<div style="margin-bottom:14px"><div class="tiny" style="font-weight:800;margin-bottom:6px;color:var(--ink)">${wkLabels[wk]}</div><div class="file-list">${rows}</div></div>`;
+        }).join('');
+        filesEl.innerHTML = total
+          ? blocks
+          : '<div class="empty">Chưa có tệp nào trên Drive (hoặc chưa bấm <b>Tải / Tạo hồ sơ</b>).</div>';
+      }
+
+      if (versEl) {
+        const vers = CLOUD.versions || [];
+        versEl.innerHTML = vers.length
+          ? `<div class="ver-list">${vers.map((v) => `
+              <div class="ver-item">
+                <div class="file-meta">
+                  <span class="ver-badge">${esc(v.version)}</span>
+                  <span>${esc(v.tag)}</span>
+                  <span class="tiny">${esc(v.savedAt || '')}</span>
+                </div>
+                <button type="button" class="btn outline small" data-restore-ver="${esc(v.id)}">Khôi phục</button>
+              </div>`).join('')}</div>`
+          : '<div class="empty">Chưa có lịch sử phiên bản trên Drive.</div>';
+      }
+    }
+
+    function updateDashboard() {
+      const prog = calcProgress(S);
+      const barem = calcBarem(S);
+      const baremStr = barem.total.toFixed(2);
+      if ($('progressPercent')) $('progressPercent').textContent = prog.pct + '%';
+      if ($('progressFraction')) $('progressFraction').textContent = '(' + prog.doneTasks + ' / ' + prog.totalTasks + ' việc)';
+      if ($('progressBar')) $('progressBar').style.width = prog.pct + '%';
+      if ($('weeksRemaining')) $('weeksRemaining').textContent = String(prog.weeksRemaining);
+      if ($('headerBaremScore')) $('headerBaremScore').textContent = baremStr;
+      if ($('baremTotalScore')) $('baremTotalScore').textContent = baremStr;
+    }
+
+    function syncHeaderInputs() {
+      if ($('studentName')) $('studentName').value = S.f.studentName || '';
+      if ($('projectName')) $('projectName').value = S.f.projectName || '';
+      if ($('projectLink')) $('projectLink').value = S.f.projectLink || '';
+    }
+
+    function renderAll() {
+      renderWeeks();
+      renderPrompts();
+      renderBarem();
+      renderFolderTree();
+      renderHistory();
+      updateDashboard();
+      updateCloudPills();
+    }
+
+    // =========================================================
+    // EVENTS & INITIALIZATION
+    // =========================================================
+    document.addEventListener('click', (ev) => {
+      const tabBtn = ev.target.closest('[data-tab]');
+      if (tabBtn) {
+        switchTab(tabBtn.dataset.tab);
+        return;
+      }
+
+      const wkPill = ev.target.closest('[data-week-filter]');
+      if (wkPill) {
+        activeWeekFilter = wkPill.dataset.weekFilter;
+        document.querySelectorAll('[data-week-filter]').forEach((b) => b.classList.toggle('active', b.dataset.weekFilter === activeWeekFilter));
+        renderWeeks();
+        return;
+      }
+
+      const baremBtn = ev.target.closest('[data-barem-id]');
+      if (baremBtn) {
+        S.barem[baremBtn.dataset.baremId] = baremBtn.dataset.baremLvl;
+        saveLocal(true);
+        renderBarem();
+        updateDashboard();
+        return;
+      }
+
+      const copyPromptBtn = ev.target.closest('[data-copy-prompt]');
+      if (copyPromptBtn) {
+        copyText(buildDynamicPrompt(copyPromptBtn.dataset.copyPrompt, S), 'Đã sao chép Prompt mẫu!');
+        return;
+      }
+
+      const rmBtn = ev.target.closest('[data-rm-file]');
+      if (rmBtn) {
+        const tgt = rmBtn.dataset.rmFile;
+        const idx = Number(rmBtn.dataset.idx);
+        if (CLOUD.pendingFiles[tgt]) {
+          CLOUD.pendingFiles[tgt].splice(idx, 1);
+          renderWeeks();
+        }
+        return;
+      }
+
+      const submitBtn = ev.target.closest('[data-submit-week]');
+      if (submitBtn) {
+        submitWeekToCloud(submitBtn.dataset.weekId, submitBtn.dataset.submitWeek);
+        return;
+      }
+
+      const dlBtn = ev.target.closest('[data-download-file]');
+      if (dlBtn) {
+        downloadDriveFile(dlBtn.dataset.downloadFile, dlBtn);
+        return;
+      }
+
+      const restoreBtn = ev.target.closest('[data-restore-ver]');
+      if (restoreBtn) {
+        restoreVersionFromCloud(restoreBtn.dataset.restoreVer);
+      }
+    });
+
+    document.addEventListener('change', (ev) => {
+      const cb = ev.target.closest('input[data-task-id]');
+      if (cb) {
+        S.tasks[cb.dataset.taskId] = cb.checked;
+        saveLocal(true);
+        renderWeeks();
+        updateDashboard();
+        return;
+      }
+
+      const picker = ev.target.closest('input[data-file-picker]');
+      if (picker) {
+        const tgt = picker.dataset.filePicker;
+        const picked = Array.from(picker.files || []);
+        const valid = [];
+        for (let i = 0; i < picked.length; i++) {
+          if (picked[i].size > MAX_FILE_BYTES) {
+            showToast('Tệp "' + picked[i].name + '" > 10 MB! Hãy nén .zip hoặc dán link.');
+          } else {
+            valid.push(picked[i]);
+          }
+        }
+        CLOUD.pendingFiles[tgt] = (CLOUD.pendingFiles[tgt] || []).concat(valid);
+        renderWeeks();
+      }
+    });
+
+    document.addEventListener('input', (ev) => {
+      const el = ev.target;
+      if (el.id === 'studentName') {
+        S.f.studentName = el.value;
+        saveLocal(true);
+        renderFolderTree();
+        return;
+      }
+      if (el.id === 'projectName') {
+        S.f.projectName = el.value;
+        saveLocal(true);
+        renderFolderTree();
+        renderPrompts();
+        return;
+      }
+      if (el.id === 'projectLink') {
+        S.f.projectLink = el.value;
+        saveLocal(true);
+        return;
+      }
+      if (el.dataset && el.dataset.wk && el.dataset.field) {
+        const wk = el.dataset.wk;
+        const field = el.dataset.field;
+        S.weeks[wk] = S.weeks[wk] || {};
+        S.weeks[wk][field] = el.value;
+        saveLocal(true);
+        if (wk === 'w1' && field === 'dataSource') renderPrompts();
+        if (wk === 'w3' && (field === 'r2Score' || field === 'mseScore')) {
+          renderPrompts();
+          const badge = $('r2DiagBadge');
+          if (badge && field === 'r2Score') {
+            const info = analyzeR2(el.value);
+            badge.className = 'r2-badge ' + info.level;
+            badge.textContent = info.text;
+          }
+        }
+        return;
+      }
+      if (el.dataset && el.dataset.aiLog) {
+        S.aiLogs[el.dataset.aiLog] = el.value;
+        saveLocal(true);
+      }
+    });
+
+    $('btnLoadStudent').addEventListener('click', loadStudentFromCloud);
+    $('studentName').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); loadStudentFromCloud(); }
+    });
+    $('btnSaveTop').addEventListener('click', saveVersionToCloud);
+    $('btnRefreshHistory').addEventListener('click', loadStudentFromCloud);
+    $('btnCopyFolder').addEventListener('click', () => copyText(buildFolderTree(S), 'Đã sao chép cấu trúc thư mục!'));
+    $('btnCopyReport').addEventListener('click', () => copyText(buildReportText(S), 'Đã sao chép báo cáo tiến độ!'));
+    $('btnDownloadReport').addEventListener('click', () => {
+      const text = buildReportText(S);
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = normalizeKey(S.f.studentName, '_') || 'HocSinh';
+      a.href = url;
+      a.download = 'BaoCao_SPCK_CSA_' + safeName + '.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Đã tải xuống file báo cáo .txt!');
+    });
+
+    $('btnOpenReset').addEventListener('click', () => { $('resetModal').hidden = false; });
+    $('cancelResetBtn').addEventListener('click', () => { $('resetModal').hidden = true; });
+    $('confirmResetBtn').addEventListener('click', () => {
+      S = defState();
+      CLOUD.dirty = false;
+      CLOUD.pendingFiles = { 'tuan-1': [], 'tuan-2': [], 'tuan-3': [], 'tuan-4': [] };
+      saveLocal(false);
+      syncHeaderInputs();
+      renderAll();
+      $('resetModal').hidden = true;
+      showToast('Đã đặt lại dữ liệu trên trình duyệt!');
+    });
+
+    // Boot
+    loadLocal();
+    syncHeaderInputs();
+    renderAll();
+  </script>
+</body>
+</html>

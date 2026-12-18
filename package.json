@@ -1,0 +1,13 @@
+{
+  "name": "csa-spck-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web hỗ trợ học sinh thực hiện Sản phẩm cuối khóa 4 tuần, khóa Computer Scientist Advanced (CSA - Data Science & ML với Streamlit)",
+  "scripts": {
+    "build": "python3 build/build.py",
+    "test": "node tests/hub.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

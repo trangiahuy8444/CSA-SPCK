@@ -1,0 +1,192 @@
+// Kiểm thử tự động cho CSA_SPCK (Code.gs, pure functions, bảo mật & jsdom DOM). Chạy: npm test
+const { JSDOM, VirtualConsole } = require('jsdom');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const assert = require('assert');
+
+const ROOT = path.join(__dirname, '..');
+const indexHtml = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const gvHtml = fs.readFileSync(path.join(ROOT, 'site', 'gv.html'), 'utf8');
+const gsCode = fs.readFileSync(path.join(ROOT, 'apps-script', 'Code.gs'), 'utf8');
+
+// =========================================================
+// 1. KIỂM TRA BACKEND APPS SCRIPT (apps-script/Code.gs)
+// =========================================================
+const gsCtx = vm.createContext({
+  PropertiesService: {
+    getScriptProperties: () => ({ getProperty: (k) => (k === 'TEACHER_KEY' ? 'GV-CSA-9999' : '') })
+  }
+});
+vm.runInContext(gsCode, gsCtx);
+
+assert.ok(!gsCode.includes('.setContent('), 'Code.gs không dùng setContent để ghi đè file');
+assert.ok(gsCode.includes("ROOT_FOLDER_NAME = 'CSA_SPCK_Submissions'"), 'Code.gs dùng thư mục CSA_SPCK_Submissions');
+assert.ok(!/^\s*(folderUrl|viewUrl)\s*:/m.test(gsCode), 'Code.gs không trả về folderUrl/viewUrl cho trình duyệt HS');
+assert.ok(gsCode.includes('var initState = { f: { studentName: info.studentName } };'), 'Code.gs luôn khởi tạo hồ sơ mới sạch');
+
+[
+  'setupProject', 'xemHoacTaoMaGiaoVien', 'doGet', 'doPost',
+  'handleLoadStudent_', 'handleLoadVersion_', 'handleSaveVersion_',
+  'handleSubmitWeek_', 'handleGetFile_', 'handleListStudents_',
+  'handleTeacherOverview_', 'handleTeacherSaveReport_',
+  'capNhatBaoCaoPhuHuynh', 'evaluateWeekProgress_', 'formatParentReport_',
+  'normalizeStudentName_', 'computeBaremScore_'
+].forEach((fn) => {
+  assert.ok(gsCode.includes('function ' + fn), 'Code.gs phải có hàm ' + fn);
+});
+
+assert.strictEqual(gsCtx.normalizeStudentName_('  Nguyễn Minh Ánh Đặng '), 'nguyen minh anh dang', 'Chuẩn hóa tiếng Việt không dấu');
+assert.throws(() => gsCtx.requireTeacherKey_({ teacherKey: 'SAI' }), /không đúng/i, 'Code.gs chặn sai TEACHER_KEY');
+assert.strictEqual(gsCtx.requireTeacherKey_({ teacherKey: 'GV-CSA-9999' }), true, 'Code.gs cho phép đúng TEACHER_KEY');
+
+const evalW1Behind = gsCtx.evaluateWeekProgress_('tuan-1', { tasks: { w1t1: true } }, {}, '');
+assert.strictEqual(evalW1Behind.done, 1);
+assert.strictEqual(evalW1Behind.onTrack, false);
+const repBehind = gsCtx.formatParentReport_({
+  displayName: 'Nguyễn Minh Anh',
+  courseWeek: 10,
+  webWeek: 'tuan-1',
+  onTrack: evalW1Behind.onTrack,
+  missing: evalW1Behind.missing
+});
+assert.ok(repBehind.startsWith('Nguyễn Minh Anh\nMục tiêu của tuần 10 (Tuần 1 trên web (Lab10)):'), 'Đúng đầu mẫu báo cáo phụ huynh');
+assert.ok(repBehind.includes('Tiến độ hiện tại: Chưa đúng tiến độ.'), 'Báo cáo có trạng thái chưa đúng tiến độ');
+
+const evalW3Done = gsCtx.evaluateWeekProgress_('tuan-3', {
+  tasks: { w3t1: true, w3t2: true, w3t3: true, w3t4: true, w3t5: true }
+}, {}, 'v004 (2026-12-18)');
+assert.strictEqual(evalW3Done.onTrack, true);
+assert.strictEqual(evalW3Done.percent, 100);
+const repDone = gsCtx.formatParentReport_({
+  displayName: 'Trần Gia Bảo',
+  courseWeek: 12,
+  webWeek: 'tuan-3',
+  onTrack: evalW3Done.onTrack,
+  missing: evalW3Done.missing
+});
+assert.ok(repDone.includes('Tiến độ hiện tại: Đúng tiến độ.') && repDone.includes('- Không có'), 'Báo cáo khi hoàn thành đủ');
+
+const baremFromGs = gsCtx.computeBaremScore_({ barem: { b1: 'good', b10: 'done', b19: 'good' } });
+assert.strictEqual(baremFromGs, 0.75, 'Code.gs tính đúng Barem: 0.25 + 0.25 + 0.25 = 0.75');
+
+// =========================================================
+// 2. KIỂM TRA BẢO MẬT TRÊN site/index.html
+// =========================================================
+assert.ok(!indexHtml.includes('Mở Drive') && !indexHtml.includes('Mở thư mục Drive'), 'Không hiển thị link Drive cho học sinh');
+assert.ok(!indexHtml.includes('gv.html') && !indexHtml.includes('teacher_overview'), 'Trang học sinh không lộ cổng giáo viên');
+assert.ok(!/TEACHER_KEY|GV-[A-F0-9]{8}/.test(indexHtml), 'Trang học sinh không chứa TEACHER_KEY');
+assert.ok(!indexHtml.includes('window.scrollTo({ top: 0 })'), 'Không ép cuộn về đầu trang khi chuyển tab');
+
+// =========================================================
+// 3. UNIT TEST KHỐI /*PURE*/ TRONG site/index.html
+// =========================================================
+const pureMatch = indexHtml.match(/\/\*PURE\*\/([\s\S]*?)\/\*ENDPURE\*\//);
+assert.ok(pureMatch, 'Tìm thấy khối /*PURE*/ trong site/index.html');
+const pureCode = pureMatch[1]
+  .replace(/\bconst\s+/g, 'var ')
+  .replace(/\blet\s+/g, 'var ');
+const pCtx = vm.createContext({});
+vm.runInContext(pureCode, pCtx);
+
+// Test calcBarem: 0.00, partial, 5.00 max
+const st0 = pCtx.defState();
+assert.strictEqual(pCtx.calcBarem(st0).total, 0, 'Barem rỗng = 0');
+st0.barem = { b1: 'good', b2: 'done', b10: 'good' }; // 0.25 + 0.125 + 0.50 = 0.875 -> 0.88
+assert.strictEqual(pCtx.calcBarem(st0).total, 0.88, 'Barem tính chính xác 0.88');
+const stMax = pCtx.defState();
+pCtx.BAREM_GROUPS.forEach((g) => g.items.forEach((it) => { stMax.barem[it.id] = 'good'; }));
+assert.strictEqual(pCtx.calcBarem(stMax).total, 5, 'Tổng tối đa 19 tiêu chí Barem = 5.00');
+
+// Test calcProgress: 0% -> partial -> 100%
+assert.strictEqual(pCtx.calcProgress(pCtx.defState()).pct, 0);
+assert.strictEqual(pCtx.calcProgress(pCtx.defState()).weeksRemaining, 4);
+const stW1 = pCtx.defState();
+pCtx.WEEKS_DATA[0].tasks.forEach((t) => { stW1.tasks[t.id] = true; });
+assert.strictEqual(pCtx.calcProgress(stW1).weeksRemaining, 3, 'Hoàn tất Tuần 1 còn 3 tuần');
+const stFull = pCtx.defState();
+pCtx.WEEKS_DATA.forEach((w) => w.tasks.forEach((t) => { stFull.tasks[t.id] = true; }));
+assert.strictEqual(pCtx.calcProgress(stFull).pct, 100);
+assert.strictEqual(pCtx.calcProgress(stFull).weeksRemaining, 0);
+
+// Test analyzeR2
+assert.strictEqual(pCtx.analyzeR2('').level, 'muted');
+assert.strictEqual(pCtx.analyzeR2('0.82').level, 'good');
+assert.strictEqual(pCtx.analyzeR2('0.55').level, 'mid');
+assert.strictEqual(pCtx.analyzeR2('0.21').level, 'bad');
+assert.strictEqual(pCtx.analyzeR2('abc').level, 'bad');
+
+// Test buildFolderTree & buildDynamicPrompt & buildReportText
+const stCustom = pCtx.defState();
+stCustom.f.studentName = 'Nguyễn Minh Anh';
+stCustom.f.projectName = 'Dự đoán điểm thi';
+stCustom.weeks.w1.dataSource = 'Kaggle Students (1000 dòng)';
+stCustom.weeks.w3.r2Score = '0.81';
+stCustom.weeks.w3.mseScore = '11.4';
+const tree = pCtx.buildFolderTree(stCustom);
+assert.ok(tree.startsWith('CSA_SPCK_NguyenMinhAnh_Du_doan_diem_thi/'), 'Cấu trúc thư mục cá nhân hóa theo tên HS & đề tài');
+const pr1 = pCtx.buildDynamicPrompt('p1', stCustom);
+assert.ok(pr1.includes('Dự đoán điểm thi'), 'Prompt Tuần 1 chèn tên đề tài');
+const pr4 = pCtx.buildDynamicPrompt('p4', stCustom);
+assert.ok(pr4.includes('0.81') && pr4.includes('11.4'), 'Prompt Tuần 3–4 chèn R2 & MSE');
+const repTxt = pCtx.buildReportText(stCustom);
+assert.ok(repTxt.includes('Nguyễn Minh Anh') && repTxt.includes('Dự đoán điểm thi'), 'Báo cáo text chứa đầy đủ thông tin');
+
+// =========================================================
+// 4. KIỂM THỬ DOM TƯƠNG TÁC (JSDOM) CHO index.html & gv.html
+// =========================================================
+const vc = new VirtualConsole();
+const domErrors = [];
+vc.on('jsdomError', (e) => domErrors.push(e.message || String(e)));
+
+const dom = new JSDOM(indexHtml, {
+  url: 'https://example.github.io/CSA_SPCK/',
+  runScripts: 'dangerously',
+  virtualConsole: vc
+});
+const doc = dom.window.document;
+
+assert.strictEqual(domErrors.length, 0, 'site/index.html khởi chạy không lỗi JS: ' + domErrors.join('; '));
+assert.strictEqual(doc.querySelectorAll('[data-week-card]').length, 4, 'Hiển thị đủ 4 tuần trên lộ trình');
+assert.strictEqual(doc.querySelectorAll('.barem-row').length, 19, 'Hiển thị đủ 19 tiêu chí Barem 5/5');
+
+// Tương tác 1: Tick checkbox tuần 1 -> cập nhật % & weeksRemaining
+const firstTask = doc.querySelector('input[data-task-id="w1t1"]');
+firstTask.checked = true;
+firstTask.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+assert.ok(doc.getElementById('progressFraction').textContent.includes('1 / 19'), 'Tick 1 việc cập nhật tiến độ 1/19');
+
+// Tương tác 2: Bấm nút Barem "Tốt" cho tiêu chí b10 (0.50đ) -> cập nhật tổng điểm
+const b10Good = doc.querySelector('[data-barem-id="b10"][data-barem-lvl="good"]');
+b10Good.click();
+assert.strictEqual(doc.getElementById('headerBaremScore').textContent, '0.50', 'Header cập nhật điểm Barem 0.50');
+assert.strictEqual(doc.getElementById('baremTotalScore').textContent, '0.50', 'Tab Barem cập nhật điểm 0.50');
+
+// Tương tác 3: Chuyển tab -> tab mới hiện, tab cũ ẩn
+doc.getElementById('tab-ai').click();
+assert.strictEqual(doc.getElementById('section-ai').hidden, false, 'Tab Prompt AI hiển thị khi click');
+assert.strictEqual(doc.getElementById('section-roadmap').hidden, true, 'Tab Lộ trình ẩn khi chuyển sang AI');
+
+// Tương tác 4: Nhập tên & tên đề tài -> lưu localStorage
+const stuInput = doc.getElementById('studentName');
+stuInput.value = 'Lê Hoàng Nam';
+stuInput.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+const projInput = doc.getElementById('projectName');
+projInput.value = 'Phân tích chất lượng không khí';
+projInput.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+const savedRaw = dom.window.localStorage.getItem('csa_spck_tracker_v2');
+assert.ok(savedRaw && savedRaw.includes('Lê Hoàng Nam') && savedRaw.includes('Phân tích chất lượng không khí'), 'Dữ liệu học sinh lưu bền vững vào localStorage');
+
+// Kiểm thử site/gv.html khởi chạy không lỗi JS
+const gvErrors = [];
+const gvVc = new VirtualConsole();
+gvVc.on('jsdomError', (e) => gvErrors.push(e.message || String(e)));
+const gvDom = new JSDOM(gvHtml, {
+  url: 'https://example.github.io/CSA_SPCK/gv.html',
+  runScripts: 'dangerously',
+  virtualConsole: gvVc
+});
+assert.strictEqual(gvErrors.length, 0, 'site/gv.html khởi chạy không lỗi JS: ' + gvErrors.join('; '));
+assert.ok(gvDom.window.document.getElementById('gvAuthBox'), 'gv.html có form đăng nhập TEACHER_KEY');
+
+console.log('✅ All CSA_SPCK tests passed (Code.gs + Security + Pure + jsdom index.html + gv.html)!');
