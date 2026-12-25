@@ -21,9 +21,12 @@ const gsCtx = vm.createContext({
 vm.runInContext(gsCode, gsCtx);
 
 assert.ok(!gsCode.includes('.setContent('), 'Code.gs không dùng setContent để ghi đè file');
-assert.strictEqual(gsCtx.MAX_UPLOAD_BYTES, 30 * 1024 * 1024, 'Code.gs đặt giới hạn upload 30 MB/tệp');
-assert.strictEqual(gsCtx.MAX_TOTAL_UPLOAD_BYTES, 35 * 1024 * 1024, 'Code.gs đặt tổng giới hạn upload 35 MB/lần nộp');
-assert.ok(indexHtml.includes('MAX_FILE_MB = 30') && !indexHtml.includes('tối đa 10 MB/tệp'), 'Trang học sinh cập nhật giới hạn 30 MB/tệp');
+assert.strictEqual(gsCtx.MAX_UPLOAD_BYTES, 1024 * 1024 * 1024, 'Code.gs đặt giới hạn upload 1 GB/tệp');
+assert.strictEqual(gsCtx.CHUNK_SIZE_BYTES % 262144, 0, 'CHUNK_SIZE_BYTES là bội số 256 KB theo chuẩn Drive Resumable API');
+['handleInitSubmitSession_', 'handleInitChunkUpload_', 'handleUploadChunk_', 'handleFinalizeSubmitWeek_'].forEach((fn) => {
+  assert.ok(gsCode.includes('function ' + fn), 'Code.gs phải có hàm resumable upload ' + fn);
+});
+assert.ok(indexHtml.includes('MAX_FILE_MB = 1024') && indexHtml.includes('CHUNK_UPLOAD_BYTES') && indexHtml.includes('tối đa 1 GB/tệp'), 'Trang học sinh hỗ trợ upload tệp lớn 1 GB theo từng chunk');
 assert.ok(gsCode.includes("ROOT_FOLDER_NAME = 'CSA_SPCK_Submissions'"), 'Code.gs dùng thư mục CSA_SPCK_Submissions');
 assert.ok(gsCode.includes("TARGET_ROOT_FOLDER_ID = '17QLUqcmsLwJ1stkDYEU4sQl1X6H-nr8G'"), 'Code.gs trỏ đúng folder lớp trên Drive');
 assert.ok(gsCode.includes("SUBMISSIONS_FOLDER_NAME = 'Sản phẩm cuối khóa'"), 'Code.gs điều hướng bài vào thư mục Sản phẩm cuối khóa');

@@ -720,10 +720,10 @@ if st.button("Du doan"):
   <script>
     const DEFAULT_CLOUD_API = 'https://script.google.com/macros/s/AKfycbyeTnhelO2GWvtt8yINon2g9JvnRHnwhhysrePtVVDsWriKDaerzikyfQl5mK5d9CqW/exec';
     const STORAGE_KEY = 'csa_spck_tracker_v2';
-    const MAX_FILE_MB = 30;
-    const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
-    const MAX_TOTAL_UPLOAD_MB = 35;
-    const MAX_TOTAL_UPLOAD_BYTES = MAX_TOTAL_UPLOAD_MB * 1024 * 1024;
+    const MAX_FILE_MB = 1024;
+    const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024; // 1 GB / tệp
+    const DIRECT_SUBMIT_MAX_BYTES = 15 * 1024 * 1024;
+    const CHUNK_UPLOAD_BYTES = 8 * 1024 * 1024; // 8 MB (bội số 256 KB theo chuẩn Drive Resumable API)
 
     /*PURE*/
     const WEEKS_DATA = [
@@ -1623,22 +1623,61 @@ if st.button("Du doan"):
       }
     }
 
-    function readFileAsBase64(file) {
+    function readBlobAsBase64(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
           const result = String(reader.result || '');
           const idx = result.indexOf(',');
-          resolve({
-            name: file.name,
-            mimeType: file.type || 'application/octet-stream',
-            size: file.size,
-            base64: idx >= 0 ? result.slice(idx + 1) : result
-          });
+          resolve(idx >= 0 ? result.slice(idx + 1) : result);
         };
-        reader.onerror = () => reject(new Error('Không đọc được tệp ' + file.name));
-        reader.readAsDataURL(file);
+        reader.onerror = () => reject(new Error('Không đọc được dữ liệu tệp.'));
+        reader.readAsDataURL(blob);
       });
+    }
+
+    async function readFileAsBase64(file) {
+      const base64 = await readBlobAsBase64(file);
+      return {
+        name: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        size: file.size,
+        base64: base64
+      };
+    }
+
+    async function uploadSingleFileInChunks(file, studentName, verFolderId, onProgress) {
+      const initRes = await postCloud({
+        action: 'init_chunk_upload',
+        studentName: studentName,
+        verFolderId: verFolderId,
+        fileName: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        fileSize: file.size
+      });
+      if (initRes.done) return initRes.fileUrl || '';
+
+      let lastRes = null;
+      for (let start = 0; start < file.size; start += CHUNK_UPLOAD_BYTES) {
+        const end = Math.min(start + CHUNK_UPLOAD_BYTES, file.size) - 1;
+        const chunkBase64 = await readBlobAsBase64(file.slice(start, end + 1));
+        const payload = {
+          action: 'upload_chunk',
+          uploadId: initRes.uploadId,
+          start: start,
+          end: end,
+          total: file.size,
+          chunkBase64: chunkBase64
+        };
+        try {
+          lastRes = await postCloud(payload);
+        } catch (err) {
+          await new Promise((r) => setTimeout(r, 1500));
+          lastRes = await postCloud(payload);
+        }
+        if (typeof onProgress === 'function') onProgress(end + 1, file.size);
+      }
+      return (lastRes && lastRes.fileUrl) ? lastRes.fileUrl : '';
     }
 
     async function submitWeekToCloud(weekId, target) {
@@ -1665,28 +1704,66 @@ if st.button("Du doan"):
       const btn = document.querySelector('[data-submit-week="' + target + '"]');
       if (btn) { btn.disabled = true; btn.textContent = 'Đang tải lên Drive...'; }
       try {
-        const encodedFiles = [];
         let totalBytes = 0;
         for (let i = 0; i < pending.length; i++) {
           if (pending[i].size > MAX_FILE_BYTES) {
-            throw new Error('Tệp "' + pending[i].name + '" vượt quá ' + MAX_FILE_MB + ' MB. Hãy nén nhỏ hoặc dán link!');
+            throw new Error('Tệp "' + pending[i].name + '" vượt quá 1 GB. Hãy nén nhỏ hoặc dán link!');
           }
           totalBytes += pending[i].size;
-          if (totalBytes > MAX_TOTAL_UPLOAD_BYTES) {
-            throw new Error('Tổng dung lượng vượt quá ' + MAX_TOTAL_UPLOAD_MB + ' MB/lần nộp. Hãy nộp tách từng tệp, nén .zip hoặc dán link Drive!');
-          }
-          encodedFiles.push(await readFileAsBase64(pending[i]));
         }
-        const res = await postCloud({
-          action: 'submit_week',
-          target: target,
-          studentName: name,
-          projectName: S.f.projectName || '',
-          links: links,
-          aiLog: (S.aiLogs && S.aiLogs[weekId]) || '',
-          files: encodedFiles,
-          state: S
-        });
+        const needsChunked = pending.some((f) => f.size > CHUNK_UPLOAD_BYTES) || totalBytes > DIRECT_SUBMIT_MAX_BYTES;
+        let res;
+        if (!needsChunked) {
+          const encodedFiles = [];
+          for (let i = 0; i < pending.length; i++) {
+            encodedFiles.push(await readFileAsBase64(pending[i]));
+          }
+          res = await postCloud({
+            action: 'submit_week',
+            target: target,
+            studentName: name,
+            projectName: S.f.projectName || '',
+            links: links,
+            aiLog: (S.aiLogs && S.aiLogs[weekId]) || '',
+            files: encodedFiles,
+            state: S
+          });
+        } else {
+          if (btn) btn.textContent = 'Đang khởi tạo phiên tải tệp lớn...';
+          const sess = await postCloud({
+            action: 'init_submit_session',
+            target: target,
+            studentName: name
+          });
+          const uploadedFileUrls = [];
+          for (let idx = 0; idx < pending.length; idx++) {
+            const f = pending[idx];
+            const shortName = f.name.length > 22 ? (f.name.slice(0, 19) + '...') : f.name;
+            const totMB = (f.size / (1024 * 1024)).toFixed(1);
+            if (btn) btn.textContent = 'Đang tải (' + (idx + 1) + '/' + pending.length + ') ' + shortName + ': 0%...';
+            const fUrl = await uploadSingleFileInChunks(f, name, sess.verFolderId, (done, total) => {
+              if (!btn) return;
+              const pct = Math.min(100, Math.round((done / Math.max(1, total)) * 100));
+              const doneMB = (done / (1024 * 1024)).toFixed(1);
+              btn.textContent = 'Đang tải (' + (idx + 1) + '/' + pending.length + ') ' + shortName + ': ' + pct + '% (' + doneMB + '/' + totMB + ' MB)...';
+            });
+            if (fUrl) uploadedFileUrls.push(fUrl);
+          }
+          if (btn) btn.textContent = 'Đang hoàn tất lưu phiên bản...';
+          res = await postCloud({
+            action: 'finalize_submit_week',
+            target: target,
+            studentName: name,
+            projectName: S.f.projectName || '',
+            verTag: sess.verTag,
+            stamp: sess.stamp,
+            verFolderId: sess.verFolderId,
+            uploadedFileUrls: uploadedFileUrls,
+            links: links,
+            aiLog: (S.aiLogs && S.aiLogs[weekId]) || '',
+            state: S
+          });
+        }
         CLOUD.latestVersion = res.version || CLOUD.latestVersion;
         CLOUD.studentFolderUrl = res.studentFolderUrl || CLOUD.studentFolderUrl || '';
         CLOUD.updatedAt = res.submittedAt || '';
@@ -1965,13 +2042,13 @@ if st.button("Du doan"):
                 <b>📤 Nộp bài ${esc(wk.output)} về Drive</b>
                 <span class="pill ${subInfo ? 'ok' : 'muted'}">${subInfo ? ('Đã nộp · ' + esc(subInfo)) : 'Chưa nộp'}</span>
               </div>
-              <div class="tiny">${esc(wk.uploadHint)} (tối đa 30 MB/tệp, 35 MB/lần nộp).</div>
+              <div class="tiny">${esc(wk.uploadHint)} (tối đa 1 GB/tệp · tệp lớn tự động tải theo từng phần).</div>
               <div class="file-input-wrap">
                 <input type="file" multiple accept="${esc(wk.accept)}" data-file-picker="${wk.target}" style="font-size:12px;max-width:100%" />
               </div>
               <div class="file-chip-list">${pendingChips}</div>
               <div class="field" style="margin-top:8px">
-                <label>Link Google Drive / GitHub bổ sung (nếu file .csv &gt; 30 MB hoặc nộp link repo)</label>
+                <label>Link Google Drive / GitHub bổ sung (nếu file &gt; 1 GB hoặc nộp link repo)</label>
                 <input type="url" data-wk="${wk.id}" data-field="links" value="${esc(wkData.links || '')}" placeholder="https://github.com/... hoặc link Drive" />
               </div>
               <div class="actions">
@@ -2338,7 +2415,7 @@ if st.button("Du doan"):
         const valid = [];
         for (let i = 0; i < picked.length; i++) {
           if (picked[i].size > MAX_FILE_BYTES) {
-            showToast('Tệp "' + picked[i].name + '" > ' + MAX_FILE_MB + ' MB! Hãy nén .zip hoặc dán link.');
+            showToast('Tệp "' + picked[i].name + '" > 1 GB! Hãy nén .zip hoặc dán link.');
           } else {
             valid.push(picked[i]);
           }

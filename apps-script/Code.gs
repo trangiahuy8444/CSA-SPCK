@@ -11,10 +11,11 @@ var REPORT_FOLDER_NAME = 'BaoCao_PhuHuynh';
 var SHEET_NAME = 'Tracking_Master';
 var REPORT_HEADER_ROW = 5;
 var REPORT_FIRST_DATA_ROW = 6;
-var MAX_UPLOAD_MB = 30;
-var MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024; // 30 MB / file
-var MAX_TOTAL_UPLOAD_MB = 35;
-var MAX_TOTAL_UPLOAD_BYTES = MAX_TOTAL_UPLOAD_MB * 1024 * 1024; // 35 MB / lần nộp (Base64 < 50 MB trần Apps Script)
+var MAX_UPLOAD_MB = 1024;
+var MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024; // 1 GB / file (qua Resumable Upload)
+var MAX_DIRECT_SUBMIT_BYTES = 15 * 1024 * 1024; // 15 MB cho đường nộp trực tiếp 1 request
+var CHUNK_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB = 32 * 256 KB (bội số 256 KB theo chuẩn Drive API)
+var MAX_CHUNK_PAYLOAD_BYTES = 16 * 1024 * 1024; // Chặn 1 chunk vượt quá 16 MB
 
 var HOSO_HEADERS = [
   'StudentKey', 'HoTen', 'TenDeTai', 'DiemBarem', 'LatestVersion', 'LatestStateFileId',
@@ -302,6 +303,10 @@ function doPost(e) {
     if (action === 'load_version') return jsonOut_(handleLoadVersion_(data));
     if (action === 'save_version') return jsonOut_(handleSaveVersion_(data));
     if (action === 'submit_week') return jsonOut_(handleSubmitWeek_(data));
+    if (action === 'init_submit_session') return jsonOut_(handleInitSubmitSession_(data));
+    if (action === 'init_chunk_upload') return jsonOut_(handleInitChunkUpload_(data));
+    if (action === 'upload_chunk') return jsonOut_(handleUploadChunk_(data));
+    if (action === 'finalize_submit_week') return jsonOut_(handleFinalizeSubmitWeek_(data));
     if (action === 'get_file') return jsonOut_(handleGetFile_(data));
     if (action === 'list_students') return jsonOut_(handleListStudents_());
     if (action === 'teacher_overview') return jsonOut_(handleTeacherOverview_(data));
@@ -518,14 +523,14 @@ function handleSubmitWeek_(data) {
     if (approxBytes > MAX_UPLOAD_BYTES) {
       return {
         ok: false,
-        error: 'Tệp "' + fCheck.name + '" vượt quá giới hạn ' + MAX_UPLOAD_MB + ' MB. Em hãy nén .zip hoặc dán link Google Drive / GitHub vào ô liên kết!'
+        error: 'Tệp "' + fCheck.name + '" vượt quá giới hạn 1 GB. Em hãy nén nhỏ hoặc dán link Google Drive / GitHub!'
       };
     }
   }
-  if (totalApproxBytes > MAX_TOTAL_UPLOAD_BYTES) {
+  if (totalApproxBytes > MAX_DIRECT_SUBMIT_BYTES) {
     return {
       ok: false,
-      error: 'Tổng dung lượng các tệp vượt quá ' + MAX_TOTAL_UPLOAD_MB + ' MB/lần nộp. Em hãy nộp tách thành nhiều lần, nén .zip hoặc dán link Google Drive / GitHub!'
+      error: 'Tổng dung lượng vượt quá 15 MB cho đường nộp trực tiếp. Hãy tải lại trang web để tự động chuyển sang chế độ tải tệp lớn từng phần (hỗ trợ tối đa 1 GB/tệp)!'
     };
   }
 
@@ -619,6 +624,228 @@ function handleSubmitWeek_(data) {
   }
 }
 
+function handleInitSubmitSession_(data) {
+  var cfg = getConfig_();
+  var info = parseStudentName_(data.studentName);
+  var target = String(data.target || '').trim();
+  var spec = TARGET_MAP[target];
+  if (!spec) return { ok: false, error: 'Mục nộp không hợp lệ: ' + target };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var submissionsFolder = getSubmissionsFolder_(cfg.rootFolder);
+    var studentFolder = getOrCreateStudentFolder_(submissionsFolder, info.studentKey);
+    var versionsFolder = findOrCreateFolder_(studentFolder, 'versions');
+    var verTag = nextVersionTag_(versionsFolder);
+    var now = new Date();
+    var stamp = formatStamp_(now);
+    var weekFolder = findOrCreateFolder_(studentFolder, spec.dir);
+    var verFolder = weekFolder.createFolder(verTag + '_' + stamp);
+    return {
+      ok: true,
+      verTag: verTag,
+      stamp: stamp,
+      verFolderId: verFolder.getId(),
+      studentFolderUrl: studentFolder.getUrl()
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handleInitChunkUpload_(data) {
+  var cfg = getConfig_();
+  var submissionsFolder = getSubmissionsFolder_(cfg.rootFolder);
+  var info = parseStudentName_(data.studentName);
+  var verFolderId = String(data.verFolderId || '').trim();
+  if (!verFolderId) return { ok: false, error: 'Thiếu verFolderId phiên nộp.' };
+
+  var studentFolder = findExistingStudentFolder_(submissionsFolder, info.studentKey);
+  if (!studentFolder) return { ok: false, error: 'Không tìm thấy thư mục học sinh.' };
+
+  var verFolder = DriveApp.getFolderById(verFolderId);
+  if (!isDescendantOf_(verFolder, studentFolder)) {
+    return { ok: false, error: 'Thư mục đích không thuộc hồ sơ học sinh này.' };
+  }
+
+  var fileSize = Number(data.fileSize);
+  if (isNaN(fileSize) || fileSize < 0 || fileSize > MAX_UPLOAD_BYTES) {
+    return { ok: false, error: 'Dung lượng tệp vượt quá giới hạn 1 GB hoặc không hợp lệ.' };
+  }
+
+  var safeName = sanitizePart_(data.fileName || 'file', true);
+  var mimeType = String(data.mimeType || 'application/octet-stream');
+
+  if (fileSize === 0) {
+    var emptyFile = verFolder.createFile(safeName, '', MimeType.PLAIN_TEXT);
+    return { ok: true, done: true, fileId: emptyFile.getId(), fileUrl: emptyFile.getUrl(), name: safeName };
+  }
+
+  var initUrl = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,webViewLink';
+  var resp = UrlFetchApp.fetch(initUrl, {
+    method: 'post',
+    contentType: 'application/json; charset=UTF-8',
+    headers: {
+      Authorization: 'Bearer ' + ScriptApp.getOAuthToken(),
+      'X-Upload-Content-Type': mimeType,
+      'X-Upload-Content-Length': String(fileSize)
+    },
+    payload: JSON.stringify({ name: safeName, parents: [verFolder.getId()] }),
+    muteHttpExceptions: true
+  });
+
+  if (resp.getResponseCode() !== 200) {
+    return { ok: false, error: 'Không khởi tạo được phiên tải lên Drive (' + resp.getResponseCode() + '): ' + resp.getContentText().slice(0, 200) };
+  }
+
+  var headers = resp.getAllHeaders() || {};
+  var sessionUrl = headers.Location || headers.location || '';
+  if (!sessionUrl) {
+    return { ok: false, error: 'Google Drive không trả về URL phiên tải lên (Location).' };
+  }
+
+  var uploadId = Utilities.getUuid();
+  CacheService.getScriptCache().put(
+    'csa_up_' + uploadId,
+    JSON.stringify({ url: sessionUrl, mimeType: mimeType, total: fileSize, name: safeName }),
+    21600
+  );
+  return { ok: true, done: false, uploadId: uploadId, name: safeName };
+}
+
+function handleUploadChunk_(data) {
+  var uploadId = String(data.uploadId || '').trim();
+  if (!uploadId) return { ok: false, error: 'Thiếu uploadId phiên tải.' };
+
+  var cache = CacheService.getScriptCache();
+  var rawMeta = cache.get('csa_up_' + uploadId);
+  if (!rawMeta) {
+    return { ok: false, error: 'Phiên tải lên đã hết hạn. Em hãy bấm nộp lại nhé.' };
+  }
+  var meta = JSON.parse(rawMeta);
+  var start = Number(data.start);
+  var end = Number(data.end);
+  var total = Number(meta.total);
+  if (isNaN(start) || isNaN(end) || isNaN(total) || start < 0 || end < start || end >= total) {
+    return { ok: false, error: 'Khoảng byte tải lên không hợp lệ.' };
+  }
+
+  var chunkB64 = String(data.chunkBase64 || '');
+  var bytes = Utilities.base64Decode(chunkB64);
+  if (bytes.length > MAX_CHUNK_PAYLOAD_BYTES || bytes.length !== (end - start + 1)) {
+    return { ok: false, error: 'Kích thước đoạn dữ liệu không khớp hoặc vượt quá 16 MB.' };
+  }
+
+  var resp = UrlFetchApp.fetch(meta.url, {
+    method: 'put',
+    contentType: meta.mimeType || 'application/octet-stream',
+    headers: { 'Content-Range': 'bytes ' + start + '-' + end + '/' + total },
+    payload: bytes,
+    muteHttpExceptions: true
+  });
+
+  var code = resp.getResponseCode();
+  if (code === 308) {
+    return { ok: true, done: false, status: 308 };
+  }
+  if (code === 200 || code === 201) {
+    cache.remove('csa_up_' + uploadId);
+    var parsed = JSON.parse(resp.getContentText() || '{}');
+    var fileUrl = parsed.webViewLink || ('https://drive.google.com/file/d/' + parsed.id + '/view');
+    return { ok: true, done: true, fileId: parsed.id, fileUrl: fileUrl, name: parsed.name || meta.name };
+  }
+  return { ok: false, error: 'Lỗi tải đoạn dữ liệu (' + code + '): ' + resp.getContentText().slice(0, 200) };
+}
+
+function handleFinalizeSubmitWeek_(data) {
+  var cfg = getConfig_();
+  var info = parseStudentName_(data.studentName);
+  var target = String(data.target || '').trim();
+  var spec = TARGET_MAP[target];
+  if (!spec) return { ok: false, error: 'Mục nộp không hợp lệ: ' + target };
+
+  var verFolderId = String(data.verFolderId || '').trim();
+  if (!verFolderId) return { ok: false, error: 'Thiếu verFolderId phiên nộp.' };
+
+  var ss = SpreadsheetApp.openById(cfg.sheetId);
+  var sheets = ensureSheets_(ss);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var submissionsFolder = getSubmissionsFolder_(cfg.rootFolder);
+    var studentFolder = findExistingStudentFolder_(submissionsFolder, info.studentKey);
+    if (!studentFolder) return { ok: false, error: 'Không tìm thấy thư mục học sinh.' };
+
+    var verFolder = DriveApp.getFolderById(verFolderId);
+    if (!isDescendantOf_(verFolder, studentFolder)) {
+      return { ok: false, error: 'Thư mục đích không thuộc hồ sơ học sinh này.' };
+    }
+
+    var versionsFolder = findOrCreateFolder_(studentFolder, 'versions');
+    var now = new Date();
+    var nowIso = formatNow_(now);
+    var verTag = String(data.verTag || '').trim() || nextVersionTag_(versionsFolder);
+    var stamp = String(data.stamp || '').trim() || formatStamp_(now);
+
+    var stateFileName = verTag + '_' + stamp + '_' + target + '.json';
+    var statePayload = data.state || {};
+    statePayload.f = statePayload.f || {};
+    statePayload.f.studentName = info.studentName;
+    statePayload.submissions = statePayload.submissions || {};
+    statePayload.submissions[target] = verTag + ' (' + nowIso + ')';
+
+    var projectName = String(data.projectName || statePayload.f.projectName || '').trim();
+    var baremScore = computeBaremScore_(statePayload);
+    var stateFile = versionsFolder.createFile(stateFileName, JSON.stringify(statePayload, null, 2), MimeType.PLAIN_TEXT);
+
+    var fileUrls = Array.isArray(data.uploadedFileUrls) ? data.uploadedFileUrls.filter(Boolean) : [];
+    var linksText = String(data.links || '').trim();
+    if (linksText) {
+      var lf = verFolder.createFile('links.txt', linksText, MimeType.PLAIN_TEXT);
+      fileUrls.push(lf.getUrl());
+    }
+
+    var found = findStudentRow_(sheets.hoSo, info.studentKey);
+    var rowIndex = upsertStudentRow_(sheets.hoSo, found, {
+      studentKey: info.studentKey,
+      studentName: info.studentName,
+      projectName: projectName,
+      baremScore: baremScore,
+      latestVersion: verTag,
+      latestStateFileId: stateFile.getId(),
+      driveFolderLink: studentFolder.getUrl(),
+      updatedAt: nowIso
+    });
+    sheets.hoSo.getRange(rowIndex, spec.col).setValue(verTag + ' (' + nowIso + ')');
+
+    sheets.history.appendRow([
+      verTag, nowIso, info.studentKey, info.studentName,
+      target, 'Nộp bài ' + target, fileUrls.length, stateFileName, stateFile.getId(),
+      String(data.aiLog || extractAiSummary_(statePayload) || ''), fileUrls.join('\n')
+    ]);
+
+    var filesByWeek = listFilesByWeek_(studentFolder);
+    try {
+      syncStudentReportRow_(sheets, ss, info.studentKey, info.studentName, projectName, baremScore, statePayload, filesByWeek, null, nowIso, target, verTag);
+    } catch (re) {}
+
+    return {
+      ok: true,
+      version: verTag,
+      studentName: info.studentName,
+      studentFolderUrl: studentFolder.getUrl(),
+      status: 'Đã lưu ' + verTag,
+      submittedAt: nowIso,
+      filesCount: fileUrls.length,
+      versions: listVersionFiles_(studentFolder),
+      filesByWeek: filesByWeek
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function handleGetFile_(data) {
   var cfg = getConfig_();
   var submissionsFolder = getSubmissionsFolder_(cfg.rootFolder);
@@ -634,7 +861,7 @@ function handleGetFile_(data) {
     return { ok: false, error: 'Không có quyền đọc tệp ngoài hồ sơ học sinh.' };
   }
   if (file.getSize() > 15 * 1024 * 1024) {
-    return { ok: false, error: 'Tệp quá lớn để tải qua web (>15 MB).' };
+    return { ok: false, error: 'Tệp quá lớn để tải trực tiếp trên web (>15 MB). Em hãy bấm nút "Mở thư mục Drive của em" để tải từ Google Drive!' };
   }
   var blob = file.getBlob();
   return {
