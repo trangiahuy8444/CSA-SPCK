@@ -919,6 +919,15 @@ function extractAiSummary_(state) {
   return parts.join(' | ');
 }
 
+function extractStudentWorkSnapshot_(state) {
+  var f = (state && state.f && typeof state.f === 'object') ? state.f : {};
+  return {
+    projectLink: String(f.projectLink || '').trim(),
+    weeks: (state && state.weeks && typeof state.weeks === 'object') ? state.weeks : {},
+    aiLogs: (state && state.aiLogs && typeof state.aiLogs === 'object') ? state.aiLogs : {}
+  };
+}
+
 function requireTeacherKey_(data) {
   var expected = PropertiesService.getScriptProperties().getProperty('TEACHER_KEY');
   if (!expected) {
@@ -1168,6 +1177,7 @@ function collectStudentSnapshots_(cfg, ss, sheets, courseWeek, webWeek) {
     var custom = savedRep.custom || {};
     var autoEval = evaluateWeekProgress_(webWeek, state, filesByWeek, hoSoWeekCell);
     var effEval = buildEffectiveEvaluation_(autoEval, custom);
+    var workSnap = extractStudentWorkSnapshot_(state);
     var filesCount = 0;
     var fKeys = ['tuan-1', 'tuan-2', 'tuan-3', 'tuan-4'];
     for (var fi = 0; fi < fKeys.length; fi++) filesCount += (filesByWeek[fKeys[fi]] || []).length;
@@ -1177,8 +1187,12 @@ function collectStudentSnapshots_(cfg, ss, sheets, courseWeek, webWeek) {
       studentName: studentName,
       displayName: displayName,
       projectName: projectName,
+      projectLink: workSnap.projectLink,
       baremScore: baremScore,
       aiSummary: extractAiSummary_(state),
+      weeks: workSnap.weeks,
+      aiLogs: workSnap.aiLogs,
+      hasWorkSnapshot: true,
       latestVersion: latestVersion,
       updatedAt: updatedAt,
       teacherDriveUrl: driveUrl,

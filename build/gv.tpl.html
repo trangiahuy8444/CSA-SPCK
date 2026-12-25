@@ -27,9 +27,23 @@
 .gv-preview { white-space: pre-wrap; font-family: var(--font); font-size: 13px; line-height: 1.55; max-height: none; background: #f8fafc; color: var(--ink); border: 1px solid var(--line); }
 .gv-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
 .gv-ai-box { background: #faf8ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 9px 11px; font-size: 12px; color: #4c1d95; margin-bottom: 10px; }
+.gv-brief { background: #f8faff; border: 1px solid #dbeafe; border-radius: 13px; padding: 12px 14px; margin-bottom: 12px; }
+.gv-brief-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.gv-brief-item { min-width: 0; }
+.gv-brief-label { font-size: 11px; font-weight: 800; color: #4338ca; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 3px; }
+.gv-brief-val { font-size: 12.5px; color: var(--ink); line-height: 1.5; white-space: pre-line; word-break: break-word; }
+.gv-brief-empty { color: var(--muted); font-style: italic; font-size: 12px; }
+.gv-work-details { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fcfdff; overflow: hidden; }
+.gv-work-details summary { padding: 9px 13px; font-size: 12.5px; font-weight: 700; color: var(--brand); cursor: pointer; }
+.gv-work-sections { padding: 0 13px 13px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.gv-work-sec { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; min-width: 0; }
+.gv-work-sec h4 { margin: 0 0 6px; font-size: 12px; font-weight: 800; color: #1e3a8a; }
+.gv-work-kv { margin-bottom: 5px; white-space: pre-line; word-break: break-word; }
+.gv-work-kv:last-child { margin-bottom: 0; }
+.gv-work-kv b { color: #334155; }
 .btn-logout-top { background: rgba(255, 255, 255, 0.14); color: #f8fafc; border: 1px solid #64748b; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; transition: 0.16s; }
 .btn-logout-top:hover { background: #dc2626; border-color: #f87171; color: #fff; }
-@media (max-width: 900px) { .gv-controls, .gv-s-body, .gv-summary { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .gv-controls, .gv-s-body, .gv-summary, .gv-brief-grid, .gv-work-sections { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -198,7 +212,8 @@
       filter: 'all',
       search: '',
       sheetUrl: '',
-      reportFolderUrl: ''
+      reportFolderUrl: '',
+      hydrateSeq: 0
     };
 
     function isCloudConfigured() {
@@ -300,11 +315,206 @@
         if (G.filter === 'on_track' && !ev.onTrack) return false;
         if (G.filter === 'behind' && ev.onTrack) return false;
         if (q) {
-          const hay = `${st.displayName} ${st.studentName} ${st.projectName || ''}`.toLowerCase();
+          const w1 = (st.weeks && st.weeks.w1) || {};
+          const hay = `${st.displayName} ${st.studentName} ${st.projectName || ''} ${w1.problem || ''} ${w1.questions || ''} ${w1.dataSource || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
+    }
+
+    function getChosenDatasetSummary(w1) {
+      w1 = w1 || {};
+      const chosen = String(w1.chosenDataset || '1');
+      const dsName = String(w1['ds' + chosen + 'Name'] || '').trim();
+      const dsInfo = String(w1['ds' + chosen + 'Info'] || '').trim();
+      const dataSource = String(w1.dataSource || '').trim();
+      const parts = [];
+      if (dataSource) parts.push(dataSource);
+      if (dsName && dsName !== dataSource) {
+        parts.push(`Bộ ${chosen}: ${dsName}${dsInfo ? ' (' + dsInfo + ')' : ''}`);
+      } else if (!dataSource && dsInfo) {
+        parts.push(`Bộ ${chosen}: ${dsInfo}`);
+      }
+      return parts.join(' · ');
+    }
+
+    function renderStudentBriefHtml(st) {
+      if (st._loadingWork) {
+        return `<div class="gv-brief"><div class="gv-brief-empty">⏳ Đang tải chi tiết phiếu học sinh từ Drive...</div></div>`;
+      }
+      const wks = st.weeks || {};
+      const w1 = wks.w1 || {};
+      const w3 = wks.w3 || {};
+      const dsSummary = getChosenDatasetSummary(w1);
+      const chosenReason = String(w1.chosenReason || '').trim();
+      const r2 = String(w3.r2Score || '').trim();
+      const pLink = String(st.projectLink || '').trim();
+      const linkHtml = /^https?:\/\//i.test(pLink)
+        ? ` <a href="${esc(pLink)}" target="_blank" rel="noopener" style="font-size:11.5px;font-weight:700;color:var(--brand)">[GitHub/Demo ↗]</a>`
+        : '';
+      const r2Html = r2
+        ? `<div style="margin-top:5px"><span class="pill indigo">R²: ${esc(r2)}</span></div>`
+        : '';
+      const problem = String(w1.problem || '').trim();
+      const questions = String(w1.questions || '').trim();
+      const rightHtml = (problem || questions)
+        ? (problem ? `<div class="gv-work-kv"><b>Problem Statement:</b> ${esc(problem)}</div>` : '') +
+          (questions ? `<div class="gv-work-kv"><b>Câu hỏi thống kê:</b> ${esc(questions)}</div>` : '')
+        : `<div class="gv-brief-empty">Học sinh chưa điền Problem Statement và câu hỏi thống kê trên web.</div>`;
+
+      return `<div class="gv-brief"><div class="gv-brief-grid">` +
+        `<div class="gv-brief-item">` +
+        `<div class="gv-brief-label">Chủ đề &amp; Bộ dữ liệu</div>` +
+        `<div class="gv-brief-val">` +
+        `<div><b>Đề tài:</b> ${st.projectName ? esc(st.projectName) : '<span class="gv-brief-empty">[chưa đặt]</span>'}${linkHtml}</div>` +
+        `<div><b>Dataset chốt:</b> ${dsSummary ? esc(dsSummary) : '<span class="gv-brief-empty">[chưa điền]</span>'}</div>` +
+        (chosenReason ? `<div><b>Lý do chọn:</b> ${esc(chosenReason)}</div>` : '') +
+        r2Html +
+        `</div></div>` +
+        `<div class="gv-brief-item">` +
+        `<div class="gv-brief-label">Problem Statement &amp; Câu hỏi thống kê</div>` +
+        `<div class="gv-brief-val">${rightHtml}</div>` +
+        `</div></div></div>`;
+    }
+
+    function renderKvRow(label, value) {
+      const v = String(value || '').trim();
+      return v ? `<div class="gv-work-kv"><b>${esc(label)}:</b> ${esc(v)}</div>` : '';
+    }
+
+    function renderStudentFullWorkHtml(st) {
+      const wks = st.weeks || {};
+      const logs = st.aiLogs || {};
+      const w1 = wks.w1 || {};
+      const w2 = wks.w2 || {};
+      const w3 = wks.w3 || {};
+      const w4 = wks.w4 || {};
+      const w5 = wks.w5 || {};
+
+      const chosen = String(w1.chosenDataset || '1');
+      const dsRows = ['1', '2', '3'].map((n) => {
+        const nm = String(w1['ds' + n + 'Name'] || '').trim();
+        const inf = String(w1['ds' + n + 'Info'] || '').trim();
+        if (!nm && !inf) return '';
+        const mark = chosen === n ? ' [Đang chọn]' : '';
+        return `Dataset ${n}${mark}: ${nm || '(chưa tên)'}${inf ? ' — ' + inf : ''}`;
+      }).filter(Boolean).join('\n');
+
+      const sections = [
+        {
+          title: 'Bài 10 · Dataset & Câu hỏi',
+          rows: [
+            renderKvRow('3 dataset', dsRows),
+            renderKvRow('Lý do chọn', w1.chosenReason),
+            renderKvRow('Nguồn dữ liệu', w1.dataSource),
+            renderKvRow('Problem Statement', w1.problem),
+            renderKvRow('Câu hỏi thống kê', w1.questions),
+            renderKvRow('Link bổ sung', w1.links),
+            renderKvRow('Nhật ký AI Bài 10', logs.w1)
+          ].filter(Boolean)
+        },
+        {
+          title: 'Bài 11 · Làm sạch & Phân tích',
+          rows: [
+            renderKvRow('Bước làm sạch', w2.cleaningSteps),
+            renderKvRow('Cột mới & groupby/sort', w2.newColumns),
+            renderKvRow('Insight ban đầu', w2.chartInsights),
+            renderKvRow('Link bổ sung', w2.links),
+            renderKvRow('Nhật ký AI Bài 11', logs.w2)
+          ].filter(Boolean)
+        },
+        {
+          title: 'Bài 12 · Biểu đồ, ML & Streamlit',
+          rows: [
+            renderKvRow('Biến X/y & Train/Test', w3.mlFeatures),
+            renderKvRow('R²-score', w3.r2Score),
+            renderKvRow('MSE', w3.mseScore),
+            renderKvRow('Quản lý source code (Barem #20)', w3.codeStructure),
+            renderKvRow('Hàm/thư viện ngoài doc (Barem #11)', w3.extraTech),
+            renderKvRow('Link bổ sung', w3.links),
+            renderKvRow('Nhật ký AI Bài 12', logs.w3)
+          ].filter(Boolean)
+        },
+        {
+          title: 'Bài 13 · Data Story 4 hồi & Slide',
+          rows: [
+            renderKvRow('Hồi 1 · Vấn đề', w4.storyAct1 || w4.dataStory),
+            renderKvRow('Hồi 2 · Dữ liệu', w4.storyAct2),
+            renderKvRow('Hồi 3 · Mô hình & Demo', w4.storyAct3),
+            renderKvRow('Hồi 4 · Kết luận', w4.storyAct4),
+            renderKvRow('Kế hoạch phát triển (Barem #17)', w4.futurePlan),
+            renderKvRow('Chuẩn bị phản biện BGK', w4.defensePrep),
+            renderKvRow('Link bổ sung', w4.links),
+            renderKvRow('Nhật ký AI Bài 13', logs.w4)
+          ].filter(Boolean)
+        },
+        {
+          title: 'Bài 14 · Ngày Bảo vệ',
+          rows: [
+            renderKvRow('Câu hỏi khán giả', w5.audienceQuestion),
+            renderKvRow('Góp ý BGK', w5.bgkFeedback),
+            renderKvRow('Tự đánh giá (Barem #14)', w5.selfReflection)
+          ].filter(Boolean)
+        }
+      ];
+
+      const filledCount = sections.filter((s) => s.rows.length > 0).length;
+      const bodyHtml = sections.map((sec) =>
+        `<div class="gv-work-sec"><h4>${esc(sec.title)}</h4>` +
+        (sec.rows.length ? sec.rows.join('') : `<div class="gv-brief-empty">Chưa ghi nội dung.</div>`) +
+        `</div>`
+      ).join('');
+
+      return `<details class="gv-work-details">` +
+        `<summary>📋 Xem toàn bộ phiếu thực hành các buổi (Bài 10 → Bài 14 · Đã ghi ${filledCount}/5 buổi)</summary>` +
+        `<div class="gv-work-sections">${bodyHtml}</div>` +
+        `</details>`;
+    }
+
+    function refreshStudentWorkDom(st) {
+      const card = document.querySelector(`[data-gv-card="${st.studentKey}"]`);
+      if (!card) return;
+      const briefEl = card.querySelector('[data-gv-brief]');
+      if (briefEl) briefEl.innerHTML = renderStudentBriefHtml(st);
+      const fullEl = card.querySelector('[data-gv-fullwork]');
+      if (fullEl) fullEl.innerHTML = renderStudentFullWorkHtml(st);
+    }
+
+    async function hydrateMissingStudentWork() {
+      const targets = G.students.filter((st) => !st.hasWorkSnapshot && !st.weeks);
+      if (!targets.length) return;
+      const seq = ++G.hydrateSeq;
+      targets.forEach((st) => {
+        st._loadingWork = true;
+        refreshStudentWorkDom(st);
+      });
+      const BATCH_SIZE = 4;
+      for (let i = 0; i < targets.length; i += BATCH_SIZE) {
+        if (seq !== G.hydrateSeq) return;
+        const batch = targets.slice(i, i + BATCH_SIZE);
+        await Promise.all(batch.map(async (st) => {
+          try {
+            const res = await postCloud({ action: 'load_student', studentName: st.studentName });
+            if (seq !== G.hydrateSeq) return;
+            const state = res.state || {};
+            st.weeks = (state.weeks && typeof state.weeks === 'object') ? state.weeks : {};
+            st.aiLogs = (state.aiLogs && typeof state.aiLogs === 'object') ? state.aiLogs : {};
+            st.projectLink = (state.f && state.f.projectLink) ? String(state.f.projectLink).trim() : '';
+            if (!st.projectName && state.f && state.f.projectName) {
+              st.projectName = String(state.f.projectName).trim();
+            }
+            st.hasWorkSnapshot = true;
+          } catch (e) {
+            if (seq !== G.hydrateSeq) return;
+          } finally {
+            if (seq === G.hydrateSeq) {
+              st._loadingWork = false;
+              refreshStudentWorkDom(st);
+            }
+          }
+        }));
+      }
     }
 
     function updateStudentCard(studentKey) {
@@ -363,6 +573,8 @@
           `</div>` +
           `<div class="actions" style="margin:0">${driveBtn}</div>` +
           `</div>` +
+          `<div data-gv-brief>${renderStudentBriefHtml(st)}</div>` +
+          `<div data-gv-fullwork>${renderStudentFullWorkHtml(st)}</div>` +
           `<div class="gv-s-body">` +
           `<div>` +
           aiHtml +
@@ -432,6 +644,7 @@
           try { sessionStorage.removeItem(GV_KEY_STORE); } catch (e) {}
         }
         renderStudents();
+        hydrateMissingStudentWork();
       } catch (e) {
         $('gvStatusPill').textContent = 'Chưa đăng nhập';
         $('gvStatusPill').classList.remove('saved');
@@ -616,6 +829,8 @@
         }
       }
     });
+
+    window.__gvDebug = { G, renderStudents, renderStudentBriefHtml, renderStudentFullWorkHtml, hydrateMissingStudentWork };
 
     try {
       const savedKey = sessionStorage.getItem(GV_KEY_STORE) || '';

@@ -74,6 +74,16 @@ assert.strictEqual(Object.keys(gsCtx.BAREM_MAX_MAP).length, 20, 'Code.gs có đ�
 const baremFromGs = gsCtx.computeBaremScore_({ barem: { b1: 'good', b10: 'done', b17: 'good', b20: 'good' } });
 assert.strictEqual(baremFromGs, 0.88, 'Code.gs tính đúng Barem: 0.25 + 0.125 + 0.25 + 0.25 = 0.88');
 
+assert.ok(gsCode.includes('function extractStudentWorkSnapshot_') && gsCode.includes('weeks: workSnap.weeks'), 'Code.gs trả về chi tiết form học sinh trong teacher_overview');
+const workSnapTest = gsCtx.extractStudentWorkSnapshot_({
+  f: { projectLink: 'https://github.com/demo/spck' },
+  weeks: { w1: { problem: 'Tối ưu lượt xem video', questions: 'Giờ đăng ảnh hưởng thế nào?' } },
+  aiLogs: { w1: 'Đã hỏi AI giải thích cột views' }
+});
+assert.strictEqual(workSnapTest.projectLink, 'https://github.com/demo/spck', 'extractStudentWorkSnapshot_ lấy đúng projectLink');
+assert.strictEqual(workSnapTest.weeks.w1.problem, 'Tối ưu lượt xem video', 'extractStudentWorkSnapshot_ lấy đúng weeks');
+assert.strictEqual(workSnapTest.aiLogs.w1, 'Đã hỏi AI giải thích cột views', 'extractStudentWorkSnapshot_ lấy đúng aiLogs');
+
 // =========================================================
 // 2. KIỂM TRA BẢO MẬT TRÊN site/index.html
 // =========================================================
@@ -303,5 +313,56 @@ const gvDom = new JSDOM(gvHtml, {
 });
 assert.strictEqual(gvErrors.length, 0, 'site/gv.html khởi chạy không lỗi JS: ' + gvErrors.join('; '));
 assert.ok(gvDom.window.document.getElementById('gvAuthBox'), 'gv.html có form đăng nhập TEACHER_KEY');
+assert.strictEqual(typeof gvDom.window.__gvDebug.hydrateMissingStudentWork, 'function', 'gv.html có hàm fallback hydrateMissingStudentWork');
+
+gvDom.window.__gvDebug.G.weekSpecs = {
+  'tuan-1': { label: 'Bài 10 · Tuần 1 (Lab10)', goals: ['Mục tiêu test'] }
+};
+gvDom.window.__gvDebug.G.students = [{
+  studentKey: 'bui-minh-hoang',
+  studentName: 'bui minh hoang',
+  displayName: 'Bui Minh Hoang',
+  projectName: 'Dự đoán lượt xem YouTube lịch sử',
+  projectLink: 'https://github.com/demo/yt-history',
+  baremScore: 1.25,
+  latestVersion: 'v002',
+  filesCount: 1,
+  hasWorkSnapshot: true,
+  weeks: {
+    w1: {
+      chosenDataset: '2',
+      ds1Name: 'Spotify Tracks',
+      ds1Info: '1000 dòng',
+      ds2Name: 'YouTube History Channel',
+      ds2Info: '350 dòng, X=duration, y=views',
+      chosenReason: 'Gần gũi và đủ cột số',
+      dataSource: 'Kaggle YT History (350 dòng)',
+      problem: 'Kênh lịch sử chưa biết yếu tố ảnh hưởng lượt xem',
+      questions: '1. Độ dài video ảnh hưởng lượt xem?\n2. Khung giờ đăng nào tốt nhất?'
+    },
+    w3: {
+      mlFeatures: 'X=[duration, likes], y=views',
+      r2Score: '0.79',
+      mseScore: '120.5',
+      codeStructure: 'Tách utils.py và app.py'
+    },
+    w4: {
+      storyAct1: 'Mở đầu bằng kênh lịch sử ít người xem',
+      futurePlan: 'Mở rộng thêm dữ liệu 6 tháng'
+    }
+  },
+  aiLogs: { w1: 'Hỏi AI gợi ý 3 câu hỏi thống kê' },
+  autoEval: { items: [{ id: 't1_data', label: 'Chốt dữ liệu', done: true }] },
+  custom: {}
+}];
+gvDom.window.__gvDebug.renderStudents();
+const gvDoc = gvDom.window.document;
+const briefTxt = gvDoc.querySelector('[data-gv-brief]').textContent;
+assert.ok(briefTxt.includes('Kênh lịch sử chưa biết yếu tố ảnh hưởng lượt xem'), 'Thẻ GV hiển thị luôn Problem Statement');
+assert.ok(briefTxt.includes('Độ dài video ảnh hưởng lượt xem'), 'Thẻ GV hiển thị luôn Câu hỏi thống kê');
+assert.ok(briefTxt.includes('Kaggle YT History (350 dòng)') && briefTxt.includes('0.79'), 'Thẻ GV hiển thị dataset chốt và R2');
+const fullTxt = gvDoc.querySelector('[data-gv-fullwork] .gv-work-details').textContent;
+assert.ok(fullTxt.includes('YouTube History Channel') && fullTxt.includes('Đang chọn') && fullTxt.includes('Tách utils.py và app.py') && fullTxt.includes('Mở rộng thêm dữ liệu 6 tháng'), 'Khung mở rộng hiển thị đủ nội dung Bài 10, Bài 12 và Bài 13');
+assert.ok(fullTxt.includes('Đã ghi 3/5 buổi'), 'Khung mở rộng đếm đúng 3/5 buổi đã ghi nội dung');
 
 console.log('✅ All CSA_SPCK tests passed (Code.gs + Security + Pure + jsdom index.html + gv.html)!');
