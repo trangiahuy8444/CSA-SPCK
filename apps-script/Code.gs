@@ -42,43 +42,43 @@ var TARGET_MAP = {
 
 var BAREM_MAX_MAP = {
   b1: 0.25, b2: 0.25, b3: 0.25, b4: 0.25, b5: 0.25, b6: 0.25, b7: 0.25, b8: 0.25,
-  b9: 0.25, b10: 0.50,
+  b9: 0.25, b10: 0.25,
   b11: 0.25, b12: 0.25, b13: 0.25, b14: 0.25,
   b15: 0.25, b16: 0.25, b17: 0.25,
-  b18: 0.25, b19: 0.25
+  b18: 0.25, b19: 0.25, b20: 0.25
 };
 
 var WEEK_SPECS = {
   'tuan-1': {
-    label: 'Tuần 1 trên web (Lab10)',
-    shortTitle: 'Chốt đề tài & khung Streamlit',
+    label: 'Bài 10 · Tuần 1 (Lab10)',
+    shortTitle: 'Chốt 1/3 dataset, câu hỏi thống kê & làm quen Streamlit',
     goals: [
-      'Xác định Problem Statement cấp cộng đồng và 3–4 câu hỏi thống kê có ý nghĩa.',
-      'Tìm và tải bộ dữ liệu mở .csv phù hợp, kiểm tra số dòng/cột.',
-      'Khởi tạo môi trường ảo venv, dựng khung app.py và nộp bài Lab10.'
+      'So sánh 3 dataset đã có và chốt 1 bộ dữ liệu phù hợp nhất (rõ cột X, y và ý nghĩa thực tế).',
+      'Xác định Problem Statement cộng đồng và 3–4 câu hỏi thống kê rõ ràng.',
+      'Cài môi trường .venv, chạy khung Streamlit đầu tiên và nộp bài Lab10.'
     ],
     tasks: [
+      {
+        id: 't1_data',
+        label: 'So sánh 3 dataset & chốt 1 bộ raw_data.csv phù hợp nhất',
+        check: function (st) {
+          var t = (st && st.tasks) || {};
+          var w1 = (st && st.weeks && st.weeks.w1) || {};
+          return !!t.w1t1 || !!String(w1.chosenDataset || w1.dataSource || '').trim();
+        }
+      },
       {
         id: 't1_problem',
         label: 'Chốt Problem Statement & 3–4 câu hỏi thống kê',
         check: function (st) {
           var t = (st && st.tasks) || {};
           var w1 = (st && st.weeks && st.weeks.w1) || {};
-          return !!t.w1t1 || (!!String(w1.problem || '').trim() && !!String(w1.questions || '').trim());
-        }
-      },
-      {
-        id: 't1_data',
-        label: 'Tìm và kiểm tra bộ dữ liệu mở raw_data.csv',
-        check: function (st) {
-          var t = (st && st.tasks) || {};
-          var w1 = (st && st.weeks && st.weeks.w1) || {};
-          return !!t.w1t2 || !!String(w1.dataSource || '').trim();
+          return !!t.w1t2 || (!!String(w1.problem || '').trim() && !!String(w1.questions || '').trim());
         }
       },
       {
         id: 't1_app',
-        label: 'Cài thư viện venv & dựng khung giao diện app.py (title, sidebar, tabs)',
+        label: 'Cài .venv & chạy khung Streamlit đầu tiên (app.py)',
         check: function (st) {
           var t = (st && st.tasks) || {};
           return !!(t.w1t3 && t.w1t4);
@@ -86,23 +86,23 @@ var WEEK_SPECS = {
       },
       {
         id: 't1_submit',
-        label: 'Nộp bài Tuần 1 (Lab10) trên web',
+        label: 'Nộp bài Bài 10 (Lab10) trên web',
         check: function (st, subOk) { return !!subOk; }
       }
     ]
   },
   'tuan-2': {
-    label: 'Tuần 2 trên web (Lab11)',
-    shortTitle: 'Tiền xử lý, EDA & biểu đồ',
+    label: 'Bài 11 · Tuần 2 (Lab11)',
+    shortTitle: 'Thu thập, làm sạch & phân tích dữ liệu',
     goals: [
-      'Làm sạch dữ liệu thiếu, sai kiểu, trùng lặp trên eda_and_model.ipynb.',
-      'Biến đổi dữ liệu (tạo cột mới), lọc/nhóm/sắp xếp (groupby, sort_values) và xuất clean_data.csv.',
-      'Vẽ 2–4 biểu đồ trực quan hóa, nhúng lên Streamlit Dashboard và nộp bài Lab11.'
+      'Kiểm tra và làm sạch dữ liệu (thiếu, sai kiểu, trùng lặp) trên Notebook.',
+      'Biến đổi dữ liệu (tạo ít nhất 1 cột mới), lọc/nhóm/sắp xếp (loc, groupby, sort_values).',
+      'Xuất clean_data.csv, rút insight ban đầu trả lời câu hỏi thống kê và nộp Lab11.'
     ],
     tasks: [
       {
         id: 't2_clean',
-        label: 'Làm sạch dữ liệu (thiếu, sai kiểu, trùng lặp) trên Notebook',
+        label: 'Kiểm tra & làm sạch dữ liệu (thiếu, sai kiểu, trùng lặp) trên Notebook',
         check: function (st) {
           var t = (st && st.tasks) || {};
           var w2 = (st && st.weeks && st.weeks.w2) || {};
@@ -111,7 +111,7 @@ var WEEK_SPECS = {
       },
       {
         id: 't2_transform',
-        label: 'Tạo cột mới (Data Transformation) & tổng hợp bằng groupby/sort_values',
+        label: 'Tạo cột mới (Data Transformation) & tổng hợp loc/groupby/sort_values',
         check: function (st) {
           var t = (st && st.tasks) || {};
           var w2 = (st && st.weeks && st.weeks.w2) || {};
@@ -119,103 +119,102 @@ var WEEK_SPECS = {
         }
       },
       {
-        id: 't2_viz',
-        label: 'Vẽ 2–4 biểu đồ, xuất clean_data.csv & nhúng lên Streamlit Dashboard',
+        id: 't2_export',
+        label: 'Xuất clean_data.csv & ghi lại insight ban đầu từ dữ liệu sạch',
         check: function (st) {
           var t = (st && st.tasks) || {};
           var w2 = (st && st.weeks && st.weeks.w2) || {};
-          return !!(t.w2t4 && t.w2t5) || !!String(w2.chartInsights || '').trim();
+          return !!t.w2t4 || !!String(w2.chartInsights || '').trim();
         }
       },
       {
         id: 't2_submit',
-        label: 'Nộp bài Tuần 2 (Lab11) trên web',
+        label: 'Nộp bài Bài 11 (Lab11) trên web',
         check: function (st, subOk) { return !!subOk; }
       }
     ]
   },
   'tuan-3': {
-    label: 'Tuần 3 trên web (Lab12)',
-    shortTitle: 'Mô hình ML & tính năng tương tác',
+    label: 'Bài 12 · Tuần 3 (Lab12)',
+    shortTitle: 'Xây dựng mô hình, trực quan hóa & Streamlit',
     goals: [
-      'Chia tập Train/Test và huấn luyện Linear Regression, đánh giá R²-score & MSE.',
-      'Tự tìm hiểu và áp dụng ít nhất 1 hàm/thư viện ngoài chương trình qua documentation.',
-      'Nhúng model.pkl vào app.py kèm form dự đoán trực tiếp, kiểm thử và nộp Lab12.'
+      'Vẽ tối thiểu 2–4 biểu đồ trả lời đúng các câu hỏi thống kê đã đặt.',
+      'Huấn luyện Linear Regression theo khung 10 bước, đánh giá R²/MSE/RMSE & xuất model.pkl.',
+      'Chia hàm gọn (hoặc utils.py), ghép lên Streamlit kèm 1 hàm ngoài doc và nộp Lab12.'
     ],
     tasks: [
       {
+        id: 't3_viz',
+        label: 'Vẽ tối thiểu 2–4 biểu đồ trực quan hóa trả lời câu hỏi thống kê',
+        check: function (st) {
+          var t = (st && st.tasks) || {};
+          return !!t.w3t1;
+        }
+      },
+      {
         id: 't3_ml',
-        label: 'Chia Train/Test, huấn luyện Linear Regression & ghi nhận R², MSE',
+        label: 'Huấn luyện Linear Regression, đánh giá R²/MSE & đóng gói model.pkl',
         check: function (st) {
           var t = (st && st.tasks) || {};
           var w3 = (st && st.weeks && st.weeks.w3) || {};
-          return !!(t.w3t1 && t.w3t2) || (!!String(w3.r2Score || '').trim() && !!String(w3.mseScore || '').trim());
+          return !!(t.w3t2 && t.w3t3) || (!!String(w3.r2Score || '').trim() && !!String(w3.mseScore || '').trim());
         }
       },
       {
-        id: 't3_extra',
-        label: 'Tự tìm hiểu & áp dụng 1 hàm/thư viện ngoài chương trình qua doc',
+        id: 't3_app',
+        label: 'Chia hàm/module gọn, ghép model.pkl lên app.py & áp dụng 1 hàm ngoài doc',
         check: function (st) {
           var t = (st && st.tasks) || {};
           var w3 = (st && st.weeks && st.weeks.w3) || {};
-          return !!t.w3t3 || !!String(w3.extraTech || '').trim();
-        }
-      },
-      {
-        id: 't3_predict',
-        label: 'Nhúng mô hình vào app.py kèm form dự đoán & kiểm thử chạy mượt',
-        check: function (st) {
-          var t = (st && st.tasks) || {};
-          return !!(t.w3t4 && t.w3t5);
+          return !!(t.w3t4 && t.w3t5) || (!!String(w3.codeStructure || '').trim() && !!String(w3.extraTech || '').trim());
         }
       },
       {
         id: 't3_submit',
-        label: 'Nộp bài Tuần 3 (Lab12) trên web',
+        label: 'Nộp bài Bài 12 (Lab12) trên web',
         check: function (st, subOk) { return !!subOk; }
       }
     ]
   },
   'tuan-4': {
-    label: 'Tuần 4 trên web (SPCK_Final)',
-    shortTitle: 'Hoàn thiện, Slide & Bảo vệ',
+    label: 'Bài 13 · Tuần 4 (SPCK_Final)',
+    shortTitle: 'Data Story, Slide & Tập thuyết trình',
     goals: [
-      'Hoàn thiện Slide Data Story và đóng gói thư mục chuẩn (requirements.txt, README.md).',
-      'Luyện thuyết trình, ôn 3 câu hỏi phản biện BGK và hoàn tất tự chấm Barem 5/5.',
-      'Nộp trọn bộ SPCK_Final lên hệ thống và bảo vệ trước Ban Giám Khảo.'
+      'Hoàn thiện khung Data Story 4 hồi và kế hoạch phát triển dự án tiếp theo.',
+      'Hoàn thiện Slide thuyết trình, đóng gói README.md & requirements.txt.',
+      'Luyện nói, ôn phản biện BGK, tự chấm Barem 20 tiêu chí và nộp SPCK_Final.'
     ],
     tasks: [
       {
         id: 't4_story',
-        label: 'Hoàn thiện Slide Data Story & đóng gói thư mục dự án (requirements.txt, README.md)',
+        label: 'Hoàn thiện khung Data Story 4 hồi & Kế hoạch phát triển dự án',
         check: function (st) {
           var t = (st && st.tasks) || {};
           var w4 = (st && st.weeks && st.weeks.w4) || {};
-          return !!(t.w4t1 && t.w4t2) || !!String(w4.dataStory || '').trim();
+          return !!t.w4t1 || (!!String(w4.storyAct1 || '').trim() && !!String(w4.futurePlan || '').trim());
+        }
+      },
+      {
+        id: 't4_slide',
+        label: 'Hoàn thiện Slide thuyết trình & đóng gói README.md, requirements.txt',
+        check: function (st) {
+          var t = (st && st.tasks) || {};
+          return !!t.w4t2;
         }
       },
       {
         id: 't4_defense',
-        label: 'Luyện thuyết trình & chuẩn bị trả lời 3 câu hỏi phản biện BGK',
-        check: function (st) {
-          var t = (st && st.tasks) || {};
-          var w4 = (st && st.weeks && st.weeks.w4) || {};
-          return !!(t.w4t3 && t.w4t4) || !!String(w4.defensePrep || '').trim();
-        }
-      },
-      {
-        id: 't4_barem',
-        label: 'Tự chấm Barem 5/5 & ghi tự đánh giá sau góp ý',
+        label: 'Luyện thuyết trình, ôn phản biện & tự chấm Barem 20 tiêu chí (5/5)',
         check: function (st) {
           var t = (st && st.tasks) || {};
           var b = (st && st.barem) || {};
           var count = Object.keys(b).filter(function (k) { return b[k] === 'done' || b[k] === 'good'; }).length;
-          return !!t.w4t5 || count >= 10;
+          return !!(t.w4t3 && t.w4t4) || count >= 12;
         }
       },
       {
         id: 't4_submit',
-        label: 'Nộp bài cuối khóa SPCK_Final trên web',
+        label: 'Nộp trọn bộ SPCK_Final trên web',
         check: function (st, subOk) { return !!subOk; }
       }
     ]

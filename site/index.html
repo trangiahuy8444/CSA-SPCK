@@ -807,13 +807,231 @@ footer.site-footer {
   overflow-y: auto;
 }
 
+/* ---------- Prompt Engineering Guide ---------- */
+.pe-guide {
+  background: #f8faff;
+  border: 1px solid #c7d2fe;
+  border-radius: 16px;
+  margin: 0 0 14px;
+  overflow: hidden;
+}
+.pe-guide summary {
+  padding: 12px 16px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #312e81;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pe-guide summary::-webkit-details-marker { display: none; }
+.pe-guide summary::after {
+  content: '▾';
+  font-size: 13px;
+  color: var(--brand);
+  transition: transform 0.16s ease;
+  flex: none;
+}
+.pe-guide[open] summary::after { transform: rotate(180deg); }
+.pe-guide[open] summary { border-bottom: 1px solid #e0e7ff; }
+.pe-guide-body {
+  padding: 12px 16px 16px;
+  display: grid;
+  gap: 12px;
+}
+.pe-formula-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.pe-step {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px 11px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #334155;
+}
+.pe-step b {
+  display: block;
+  color: var(--brand);
+  margin-bottom: 4px;
+  font-size: 12.5px;
+}
+.pe-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pe-ex {
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  border: 1px solid var(--line);
+}
+.pe-ex b { display: block; margin-bottom: 5px; font-size: 12.5px; }
+.pe-ex ul { margin: 0; padding-left: 17px; }
+.pe-ex li { margin-bottom: 4px; }
+.pe-ex li:last-child { margin-bottom: 0; }
+.pe-ex.bad {
+  background: var(--red-soft);
+  border-color: var(--red-line);
+  color: #7f1d1d;
+}
+.pe-ex.good {
+  background: var(--green-soft);
+  border-color: var(--green-line);
+  color: #064e3b;
+}
+.pe-tips {
+  background: #fff;
+  border: 1px dashed #c7d2fe;
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: #334155;
+}
+.pe-tips ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.pe-tips li { margin-bottom: 3px; }
+
+/* ---------- Focused Session Redesign (Bài 10–14) ---------- */
+.week-head.w5 { background: linear-gradient(135deg, #0f766e, #0284c7 55%, #4f46e5); }
+
+.tier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tier-card {
+  border-radius: 13px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  border: 1px solid var(--line);
+}
+.tier-card b { display: block; font-size: 12px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+.tier-card.standard { background: var(--green-soft); border-color: var(--green-line); color: #064e3b; }
+.tier-card.advanced { background: var(--violet-soft); border-color: #ddd6fe; color: #3b0764; }
+
+.stage-list { display: grid; gap: 8px; }
+.stage-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 13px;
+  background: #f8fafc;
+}
+.stage-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.stage-time {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.stage-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+.stage-detail { font-size: 12.5px; color: #475569; margin: 0; line-height: 1.45; }
+.stage-snippet {
+  margin: 7px 0 0;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.ds-compare-table {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ds-row {
+  display: grid;
+  grid-template-columns: auto 1fr 1.4fr;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+}
+.ds-row.chosen { border-color: var(--brand); background: var(--brand-soft); }
+.ds-radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brand);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ds-radio-label input { accent-color: var(--brand); width: 15px; height: 15px; }
+.ds-row input[type="text"] {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  background: #fff;
+}
+
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.story-card {
+  border: 1px solid #c7d2fe;
+  background: #fcfdff;
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+.story-card label {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #312e81;
+  margin-bottom: 5px;
+}
+.story-card textarea {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  min-height: 76px;
+  resize: vertical;
+  background: #fff;
+}
+
 @media (max-width: 980px) {
-  .profile-grid, .kpi-grid, .weeks-grid, .prompts-grid, .explain-grid, .history-grid, .guide-os-grid {
+  .profile-grid, .kpi-grid, .weeks-grid, .prompts-grid, .explain-grid, .history-grid, .guide-os-grid, .tier-grid, .story-grid, .pe-compare-grid {
     grid-template-columns: 1fr;
   }
+  .pe-formula-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .ws-row2 { grid-template-columns: 1fr; }
+  .ws-row2, .ds-row, .pe-formula-grid { grid-template-columns: 1fr; }
   .topbar .save-pill { display: none; }
 }
 
@@ -904,28 +1122,28 @@ footer.site-footer {
         <div class="kpi-label">Tiến độ hoàn thành</div>
         <div class="kpi-val-row">
           <span id="progressPercent" class="kpi-val">0%</span>
-          <span id="progressFraction" class="kpi-sub">(0 / 19 việc)</span>
+          <span id="progressFraction" class="kpi-sub">(0 / 20 việc)</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Thời lượng lộ trình</div>
+        <div class="kpi-label">Cấu trúc lộ trình</div>
         <div class="kpi-val-row">
-          <span class="kpi-val">4</span>
-          <span class="kpi-sub">tuần (120 phút/buổi)</span>
+          <span class="kpi-val">4+1</span>
+          <span class="kpi-sub">tuần làm + 1 buổi Bảo vệ</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Đếm ngược theo tuần</div>
+        <div class="kpi-label">Chặng còn lại</div>
         <div class="kpi-val-row">
-          <span id="weeksRemaining" class="kpi-val">4</span>
-          <span class="kpi-sub">tuần chưa hoàn tất</span>
+          <span id="weeksRemaining" class="kpi-val">5</span>
+          <span class="kpi-sub">buổi chưa hoàn tất</span>
         </div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Tự ước lượng Barem</div>
         <div class="kpi-val-row">
           <span id="headerBaremScore" class="kpi-val">0.00</span>
-          <span class="kpi-sub">/ 5.00 điểm</span>
+          <span class="kpi-sub">/ 5.00 (20 tiêu chí)</span>
         </div>
       </div>
     </div>
@@ -1313,7 +1531,7 @@ if st.button("Du doan"):
           <ul class="guide-list">
             <li>Ghi vào <code>README.md</code>: Problem Statement, 4 câu hỏi thống kê và lệnh chạy <code>streamlit run app.py</code>.</li>
             <li>Chuẩn bị slide 4 hồi (Vấn đề → Dữ liệu chứng minh → Demo Streamlit → Kết luận) lưu thành <code>slides/SPCK_Presentation.pdf</code>.</li>
-            <li>Mở tab <strong>Tự chấm Barem 5/5</strong> để đối chiếu đủ 19 tiêu chí chấm điểm.</li>
+            <li>Mở tab <strong>Tự chấm Barem 5/5</strong> để đối chiếu đủ 20 tiêu chí chấm điểm.</li>
           </ul>
           <div class="actions" style="margin-top:14px">
             <button type="button" class="btn primary" data-tab="roadmap">Đã nắm quy trình — Vào Tuần 1 ngay</button>
@@ -1344,32 +1562,86 @@ if st.button("Du doan"):
 
       <div class="section-head">
         <div>
-          <h2>Lộ trình chi tiết 4 tuần (120 phút/buổi)</h2>
-          <p>Chọn nhanh tuần đang học để tập trung làm việc, điền kết quả thực hành, xem Prompt AI tự cập nhật theo bài của em và nộp tệp về Drive.</p>
+          <h2>Lộ trình 4 tuần thực hành + 1 buổi Bảo vệ (Bài 10–14)</h2>
+          <p>Mặc định mở gọn 1 buổi để em tập trung từng bước theo khung giờ 120 phút. Bấm các nút bên dưới để chuyển buổi hoặc xem tổng quan.</p>
         </div>
         <span class="pill indigo">💾 Lưu cục bộ + Đồng bộ phiên bản Drive</span>
       </div>
 
       <div class="ai-rule-strip">
-        <strong>🧠 Nguyên tắc dùng AI ở mỗi tuần:</strong> AI là trợ lý — chỉ đưa vào bài đoạn code em đã <strong>hiểu rõ cách hoạt động</strong>, luôn tự kiểm chứng lại số liệu trên dữ liệu thật của mình. Prompt trong từng tuần bên dưới tự động cập nhật theo nội dung em nhập.
+        <strong>🧠 Nguyên tắc dùng AI ở mỗi buổi:</strong> AI là trợ lý — chỉ đưa vào bài đoạn code em đã <strong>hiểu rõ cách hoạt động</strong>, luôn tự kiểm chứng lại số liệu trên dữ liệu thật của mình. Prompt trong từng buổi tự động cập nhật theo nội dung em nhập.
       </div>
 
-      <div class="week-filter-bar" role="group" aria-label="Chọn tuần học">
-        <button type="button" class="week-pill-btn active" data-week-filter="all">Tất cả 4 tuần</button>
-        <button type="button" class="week-pill-btn" data-week-filter="w1">Tuần 1 • Buổi 10 (Lab10)</button>
-        <button type="button" class="week-pill-btn" data-week-filter="w2">Tuần 2 • Buổi 11 (Lab11)</button>
-        <button type="button" class="week-pill-btn" data-week-filter="w3">Tuần 3 • Buổi 12 (Lab12)</button>
-        <button type="button" class="week-pill-btn" data-week-filter="w4">Tuần 4 • Buổi 13–14 (SPCK)</button>
+      <details class="pe-guide" id="peGuideBox">
+        <summary>🎯 Cẩm nang Prompt Engineering thực chiến (Công thức 4 bước R-C-T-R &amp; cách hỏi AI chuẩn cho học sinh CSA)</summary>
+        <div class="pe-guide-body">
+          <div class="pe-formula-grid">
+            <div class="pe-step">
+              <b>1. Vai trò (Role)</b>
+              Gán vai cụ thể cho AI (vd: <em>"gia sư Data Science cho học sinh THPT"</em>, <em>"giám khảo phản biện SPCK"</em>).
+            </div>
+            <div class="pe-step">
+              <b>2. Bối cảnh &amp; Dữ liệu (Context)</b>
+              Ghi tên đề tài, dán <code>df.info()</code> + 5 dòng <code>df.head()</code> hoặc nguyên dòng lỗi (traceback).
+            </div>
+            <div class="pe-step">
+              <b>3. Yêu cầu cụ thể (Task)</b>
+              Chia việc thành bước 1–2–3 rõ ràng thay vì hỏi chung chung <em>"làm hộ em"</em>.
+            </div>
+            <div class="pe-step">
+              <b>4. Ràng buộc (Rules)</b>
+              Chỉ dùng thư viện đã học, giải thích từng dòng code dễ hiểu, không tự bịa số liệu.
+            </div>
+          </div>
+
+          <div class="pe-compare-grid">
+            <div class="pe-ex bad">
+              <b>❌ Prompt yếu (AI dễ trả lời lan man / vượt trình độ)</b>
+              <ul>
+                <li><em>"Phân tích giúp em file csv này."</em></li>
+                <li><em>"Code Streamlit bị lỗi, sửa giúp."</em></li>
+              </ul>
+            </div>
+            <div class="pe-ex good">
+              <b>✅ Prompt chuẩn (R-C-T-R)</b>
+              <ul>
+                <li>Gán vai gia sư CSA, dán <code>df.head(5)</code> + <code>df.info()</code>, yêu cầu gợi ý cột X/y và 3 câu hỏi thống kê, ràng buộc <em>"không tự bịa số liệu, giải thích dễ hiểu"</em>.</li>
+                <li>Dán nguyên <code>traceback</code> + 10 dòng code đang lỗi, yêu cầu chỉ rõ nguyên nhân, cách sửa tối thiểu và <em>"giải thích từng dòng, dùng thư viện đã học"</em>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pe-tips">
+            <strong>💡 3 mẹo vàng khi làm việc với AI:</strong>
+            <ul>
+              <li><strong>Kiểm chứng bằng dữ liệu thật:</strong> Mọi con số, biểu đồ hay chỉ số R² AI nhận xét đều phải chạy lại trên Notebook của em.</li>
+              <li><strong>Hỏi tiếp để hiểu sâu:</strong> Nếu thấy dòng code lạ, hãy hỏi thêm: <em>"Giải thích dòng số X bằng ví dụ đời thường giúp em"</em>.</li>
+              <li><strong>Đừng dán dữ liệu nhạy cảm:</strong> Chỉ dán cấu trúc cột hoặc vài dòng mẫu đã ẩn thông tin cá nhân.</li>
+            </ul>
+            <div class="actions">
+              <button type="button" class="btn outline small" id="btnCopyPeTemplate">📋 Copy khung Prompt R-C-T-R trống</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="week-filter-bar" role="group" aria-label="Chọn buổi học">
+        <button type="button" class="week-pill-btn active" data-week-filter="w1">Bài 10 · Tuần 1 (Hôm nay)</button>
+        <button type="button" class="week-pill-btn" data-week-filter="w2">Bài 11 · Tuần 2</button>
+        <button type="button" class="week-pill-btn" data-week-filter="w3">Bài 12 · Tuần 3</button>
+        <button type="button" class="week-pill-btn" data-week-filter="w4">Bài 13 · Tuần 4</button>
+        <button type="button" class="week-pill-btn" data-week-filter="w5">Bài 14 · Bảo vệ</button>
+        <button type="button" class="week-pill-btn" data-week-filter="all">Xem tất cả</button>
       </div>
 
-      <div id="weeksContainer" class="weeks-grid"></div>
+      <div id="weeksContainer" class="weeks-grid single-focus"></div>
     </section>
 
     <!-- Section 3: Tự chấm Barem 5/5 -->
     <section id="section-barem" class="tab-section" hidden>
       <div class="barem-summary-card">
         <div>
-          <h2 style="margin:0;font-size:20px;font-weight:800">Tự chấm theo Barem 5/5 (19 tiêu chí)</h2>
+          <h2 style="margin:0;font-size:20px;font-weight:800">Tự chấm theo Barem chính thức 5/5 (20 tiêu chí × 0.25đ)</h2>
           <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted)">
             Chọn mức đạt: <strong>Chưa đạt</strong> (0%), <strong>Hoàn thành</strong> (50%), hoặc <strong>Tốt</strong> (100% điểm tiêu chí).
           </p>
@@ -1481,76 +1753,140 @@ if st.button("Du doan"):
       {
         id: 'w1',
         target: 'tuan-1',
-        badge: 'Tuần 1 • Buổi 10',
-        title: 'Chốt đề tài & khung Streamlit',
-        goal: 'Chốt bài toán thực tế, tìm dữ liệu sạch cơ bản và dựng được khung app.py chạy được.',
-        timeSplit: '20\' Chốt đề tài • 30\' Tìm CSV • 50\' Cài venv & khung Streamlit • 20\' Duyệt bài',
+        badge: 'Bài 10 · Tuần 1',
+        title: 'Chốt 1/3 dataset, câu hỏi thống kê & làm quen Streamlit',
+        goal: 'So sánh 3 dataset đã tìm ở buổi đầu để chọn 1 bộ tốt nhất, hiểu rõ từng cột, đặt Problem Statement + câu hỏi thống kê và chạy thử khung Streamlit.',
+        timeSplit: '20\' So sánh 3 dataset • 25\' Hiểu cột & đặt câu hỏi • 45\' Cài .venv & chạy khung Streamlit • 30\' Duyệt & nộp Lab10',
         output: 'Lab10 – CSA',
         headClass: 'w1',
         accept: '.csv,.py,.txt,.md,.png,.jpg,.jpeg,.zip',
-        uploadHint: 'Nộp raw_data.csv, ảnh chụp khung app.py hoặc link repo',
+        uploadHint: 'Nộp raw_data.csv, ảnh chụp khung app.py chạy được hoặc link repo',
+        tiers: {
+          standard: 'Chọn 1 dataset sạch vừa sức (≥ 30 dòng, rõ 1 cột X số và 1 cột y số), 2–3 câu hỏi thống kê, chạy được app.py hiện st.title + st.dataframe.',
+          advanced: 'Chọn dataset thực tế giàu thông tin (nhiều cột số & phân loại), 3–4 câu hỏi có chiều sâu cộng đồng, app.py có st.sidebar và st.tabs.'
+        },
+        stages: [
+          { time: '0–20\'', title: 'Chặng 1: So sánh & chốt 1/3 dataset', detail: 'Điền 3 dataset em đã tìm vào bảng bên dưới, ưu tiên bộ có cột số rõ ràng để làm hồi quy tuyến tính và dễ kể chuyện.', snippet: 'df = pd.read_csv("data/raw_data.csv")\nprint(df.shape)\nprint(df.columns.tolist())' },
+          { time: '20–45\'', title: 'Chặng 2: Hiểu cột & đặt câu hỏi thống kê', detail: 'Dùng Prompt AI "Hiểu dữ liệu & Gợi ý câu hỏi" bên dưới để giải thích từng cột, sau đó chốt Problem Statement + 3–4 câu hỏi.', snippet: '' },
+          { time: '45–90\'', title: 'Chặng 3: Cài .venv & dựng khung Streamlit', detail: 'Tạo cây thư mục chuẩn, kích hoạt .venv và chạy thử file app.py đầu tiên để kiểm tra môi trường.', snippet: 'streamlit run app.py' },
+          { time: '90–120\'', title: 'Chặng 4: Thầy duyệt đề tài & nộp Lab10', detail: 'Tick checklist, ghi nhật ký AI ngắn và nộp raw_data.csv + ảnh màn hình app.py lên Drive.', snippet: '' }
+        ],
         tasks: [
-          { id: 'w1t1', text: 'Xác định Problem Statement cấp cộng đồng (gia đình, lớp học, trường học, xã hội) và 3–4 câu hỏi thống kê có ý nghĩa.' },
-          { id: 'w1t2', text: 'Tìm và tải dữ liệu mở .csv (kiểm tra số dòng/cột, nguồn uy tín).' },
-          { id: 'w1t3', text: 'Khởi tạo môi trường ảo venv, cài streamlit, pandas, matplotlib, seaborn, scikit-learn.' },
-          { id: 'w1t4', text: 'Dựng khung giao diện app.py (title, sidebar, tabs).' }
+          { id: 'w1t1', text: 'So sánh 3 dataset đã có & chốt 1 bộ raw_data.csv phù hợp nhất (ghi rõ lý do chọn).' },
+          { id: 'w1t2', text: 'Hiểu rõ ý nghĩa các cột, viết Problem Statement cộng đồng & 3–4 câu hỏi thống kê.' },
+          { id: 'w1t3', text: 'Tạo cây thư mục chuẩn, cài .venv & thư viện từ requirements.txt.' },
+          { id: 'w1t4', text: 'Chạy được khung app.py đầu tiên hiển thị tiêu đề và bảng dữ liệu mẫu.' }
         ]
       },
       {
         id: 'w2',
         target: 'tuan-2',
-        badge: 'Tuần 2 • Buổi 11',
-        title: 'Tiền xử lý, EDA & biểu đồ',
-        goal: 'Làm sạch dữ liệu trên Notebook, biến đổi cột mới và nhúng biểu đồ lên Dashboard.',
-        timeSplit: '15\' Check Lab10 • 40\' Làm sạch & groupby • 45\' Vẽ biểu đồ & nhúng app • 20\' Review',
+        badge: 'Bài 11 · Tuần 2',
+        title: 'Thu thập, làm sạch & phân tích dữ liệu (EDA)',
+        goal: 'Làm sạch toàn bộ dữ liệu trên Notebook, biến đổi tạo cột mới, lọc – nhóm – sắp xếp để rút insight sơ bộ trả lời các câu hỏi thống kê.',
+        timeSplit: '15\' Check Lab10 • 35\' Làm sạch dữ liệu • 40\' Tạo cột mới & groupby/sort • 30\' Xuất clean_data.csv & nộp Lab11',
         output: 'Lab11 – CSA',
         headClass: 'w2',
         accept: '.csv,.ipynb,.py,.png,.jpg,.jpeg,.zip',
-        uploadHint: 'Nộp clean_data.csv, eda_and_model.ipynb & ảnh Dashboard',
+        uploadHint: 'Nộp clean_data.csv và eda_and_model.ipynb đã chạy sạch không lỗi',
+        tiers: {
+          standard: 'Xử lý thiếu/trùng lặp bằng drop_duplicates/dropna, tạo 1 cột mới có ý nghĩa, 1 lệnh groupby + sort_values, xuất clean_data.csv.',
+          advanced: 'Kiểm tra outlier/sai kiểu (pd.to_numeric/to_datetime), tạo ≥ 2 cột biến đổi (tỷ lệ/phân nhóm pd.cut), tổng hợp trả lời đủ 3–4 câu hỏi.'
+        },
+        stages: [
+          { time: '0–15\'', title: 'Chặng 1: Kiểm tra chất lượng dữ liệu gốc', detail: 'Đọc raw_data.csv trong eda_and_model.ipynb và rà soát kiểu dữ liệu, giá trị thiếu (NaN) và dòng trùng lặp.', snippet: 'df.info()\nprint(df.isna().sum())\nprint("Trung lap:", df.duplicated().sum())' },
+          { time: '15–50\'', title: 'Chặng 2: Làm sạch dữ liệu', detail: 'Lọc trùng, ép kiểu cột số/ngày tháng bị sai, xử lý dòng thiếu (điền median/mode hoặc xóa hợp lý).', snippet: 'df_clean = df.drop_duplicates().dropna().copy()' },
+          { time: '50–90\'', title: 'Chặng 3: Tạo cột mới & Groupby/Sort', detail: 'Tạo ít nhất 1 cột mới (Data Transformation), dùng loc, groupby, sort_values để trả lời câu hỏi thống kê.', snippet: 'summary = df_clean.groupby("nhom")["muc_tieu"].mean().sort_values(ascending=False)' },
+          { time: '90–120\'', title: 'Chặng 4: Xuất clean_data.csv & nộp Lab11', detail: 'Ghi lại insight chính vào phiếu bên dưới, xuất clean_data.csv và nộp notebook lên Drive.', snippet: 'df_clean.to_csv("../data/clean_data.csv", index=False)' }
+        ],
         tasks: [
-          { id: 'w2t1', text: 'Trên eda_and_model.ipynb: xử lý dữ liệu thiếu, sai kiểu, trùng lặp.' },
+          { id: 'w2t1', text: 'Kiểm tra info(), isna(), duplicated() và làm sạch dữ liệu trên eda_and_model.ipynb.' },
           { id: 'w2t2', text: 'Biến đổi dữ liệu (Data Transformation): tạo ít nhất 1 cột/hàng mới có ý nghĩa.' },
-          { id: 'w2t3', text: 'Lọc – nhóm – sắp xếp (loc/iloc, groupby, sort_values) để tổng hợp dữ liệu.' },
-          { id: 'w2t4', text: 'Vẽ ít nhất 2–4 biểu đồ trực quan hóa trả lời câu hỏi thống kê và xuất clean_data.csv.' },
-          { id: 'w2t5', text: 'Nhúng bảng tổng hợp và biểu đồ lên Streamlit Dashboard.' }
+          { id: 'w2t3', text: 'Áp dụng loc/iloc, groupby và sort_values để tổng hợp trả lời câu hỏi thống kê.' },
+          { id: 'w2t4', text: 'Xuất data/clean_data.csv và ghi lại insight ban đầu rõ ràng.' }
         ]
       },
       {
         id: 'w3',
         target: 'tuan-3',
-        badge: 'Tuần 3 • Buổi 12',
-        title: 'Mô hình ML & tính năng tương tác',
-        goal: 'Huấn luyện mô hình Linear Regression, áp dụng thêm hàm/thư viện ngoài và hoàn thiện demo nhập liệu.',
-        timeSplit: '15\' Check Lab11 • 45\' Train/Test & ML • 45\' Form dự đoán Streamlit • 15\' Chốt slide',
+        badge: 'Bài 12 · Tuần 3',
+        title: 'Trực quan hóa, mô hình Linear Regression & Streamlit',
+        goal: 'Hoàn thiện 2–4 biểu đồ trả lời câu hỏi thống kê, chạy khung 10 bước Linear Regression, xuất model.pkl và ghép lên ứng dụng Streamlit gọn gàng.',
+        timeSplit: '15\' Check Lab11 • 35\' Vẽ 2–4 biểu đồ • 40\' Khung 10 bước ML & model.pkl • 30\' Ghép app.py & nộp Lab12',
         output: 'Lab12 – CSA',
         headClass: 'w3',
         accept: '.py,.pkl,.ipynb,.png,.jpg,.jpeg,.zip',
-        uploadHint: 'Nộp app.py, model.pkl, notebook & ảnh form dự đoán',
+        uploadHint: 'Nộp app.py, model.pkl, notebook (và utils.py nếu tách module) + ảnh form dự đoán',
+        tiers: {
+          standard: '2 biểu đồ rõ ràng, mô hình đơn biến (1 cột X), chia hàm gọn trong app.py (load_data, load_model, du_doan), chạy dự đoán không crash.',
+          advanced: '3–4 biểu đồ đẹp (Plotly/Seaborn), mô hình đa biến (so sánh R² Train/Test), tách utils.py riêng & thêm hàm ngoài doc (st.cache_data, st.metric, plotly).'
+        },
+        stages: [
+          { time: '0–15\'', title: 'Chặng 1: Kiểm tra clean_data.csv', detail: 'Đảm bảo dữ liệu sạch đã sẵn sàng và khớp với các câu hỏi thống kê cần vẽ biểu đồ.', snippet: '' },
+          { time: '15–50\'', title: 'Chặng 2: Trực quan hóa 2–4 biểu đồ', detail: 'Vẽ tối thiểu 2 biểu đồ khác loại (Histogram, Scatter/Regplot, Barplot, Heatmap) có tiêu đề & nhãn trục rõ ràng.', snippet: 'sns.regplot(data=df_clean, x=cot_x, y=cot_y)\nplt.title("...")\nplt.show()' },
+          { time: '50–90\'', title: 'Chặng 3: Khung 10 bước ML & xuất model.pkl', detail: 'Dùng đúng khung 10 bước Buổi 7–8 (đơn biến hoặc đa biến), đọc chỉ số MAE/MSE/RMSE/R² và đóng gói model.pkl.', snippet: 'import joblib\njoblib.dump(model, "../model.pkl")' },
+          { time: '90–120\'', title: 'Chặng 4: Chia hàm gọn & ghép lên app.py', detail: 'Nạp model.pkl vào app.py, chia hàm rõ (hoặc tách utils.py), áp dụng ít nhất 1 hàm tự tìm từ doc và kiểm thử dự đoán.', snippet: 'model = joblib.load("model.pkl")\nket_qua = model.predict(new_data)[0]' }
+        ],
         tasks: [
-          { id: 'w3t1', text: 'Chia tập Train/Test hợp lý trong eda_and_model.ipynb.' },
-          { id: 'w3t2', text: 'Huấn luyện mô hình Linear Regression (đơn biến hoặc đa biến) và đánh giá bằng R2-score, MSE (kiểm tra Overfitting/Underfitting).' },
-          { id: 'w3t3', text: 'Tự tìm hiểu và áp dụng ít nhất 1 hàm/lớp/công nghệ ngoài chương trình qua documentation (ví dụ: plotly, st.metric, st.cache_data, joblib, st.columns).' },
-          { id: 'w3t4', text: 'Nhúng mô hình vào app.py kèm form nhập liệu dự đoán trực tiếp (sliders/number_input).' },
-          { id: 'w3t5', text: 'Kiểm thử ứng dụng chạy mượt không lỗi crash.' }
+          { id: 'w3t1', text: 'Vẽ tối thiểu 2–4 biểu đồ trực quan hóa trả lời đúng câu hỏi thống kê.' },
+          { id: 'w3t2', text: 'Chia Train/Test và huấn luyện Linear Regression (đơn biến hoặc đa biến) theo khung 10 bước.' },
+          { id: 'w3t3', text: 'Đánh giá mô hình bằng MAE/MSE/RMSE/R² (so sánh Train vs Test) và xuất model.pkl.' },
+          { id: 'w3t4', text: 'Tự tìm hiểu & áp dụng ít nhất 1 hàm/công nghệ ngoài chương trình qua documentation.' },
+          { id: 'w3t5', text: 'Quản lý source code gọn (chia hàm trong app.py hoặc tách utils.py) & test dự đoán không crash.' }
         ]
       },
       {
         id: 'w4',
         target: 'tuan-4',
-        badge: 'Tuần 4 • Buổi 13–14',
-        title: 'Hoàn thiện, Slide & Bảo vệ',
-        goal: 'Đóng gói sản phẩm hoàn chỉnh, luyện thuyết trình Data Story và tự tin bảo vệ trước BGK.',
-        timeSplit: '30\' Soát app & slide • 20\' Góp ý & hỏi thử • 70\' Bảo vệ chính thức trước BGK',
+        badge: 'Bài 13 · Tuần 4',
+        title: 'Xây dựng Data Story, Slide & Tập thuyết trình',
+        goal: 'Chuyển toàn bộ kết quả phân tích thành câu chuyện dữ liệu (Data Story) mạch lạc 4 hồi, hoàn thiện Slide + Kế hoạch phát triển và tập thuyết trình.',
+        timeSplit: '15\' Chốt app.py • 40\' Viết Data Story 4 hồi & Kế hoạch phát triển • 40\' Làm Slide & README • 25\' Tập nói & nộp SPCK_Final',
         output: 'SPCK_Final – CSA',
         headClass: 'w4',
         accept: '.pdf,.pptx,.md,.txt,.py,.ipynb,.csv,.pkl,.zip,.png,.jpg',
         uploadHint: 'Nộp SPCK_Presentation.pdf, README.md, requirements.txt hoặc file .zip toàn bộ dự án',
+        tiers: {
+          standard: 'Hoàn thiện đủ 4 ô Data Story rõ ý, Slide 6–8 trang trình bày đúng mạch, nêu được 1–2 hướng phát triển và nói trôi chảy 3 phút.',
+          advanced: 'Slide thẩm mỹ giàu biểu đồ/insight thật, kể chuyện cuốn hút có câu hỏi tương tác khán giả, trả lời vững câu hỏi phản biện & kế hoạch nâng cấp cụ thể.'
+        },
+        stages: [
+          { time: '0–15\'', title: 'Chặng 1: Đóng băng sản phẩm & kiểm tra lần cuối', detail: 'Chạy thử streamlit run app.py từ đầu đến cuối, sửa sạch lỗi vặt và đảm bảo dự án có đủ file chuẩn.', snippet: '' },
+          { time: '15–55\'', title: 'Chặng 2: Viết Data Story 4 hồi & Kế hoạch phát triển', detail: 'Tự điền vào 4 ô Data Story (Vấn đề → Dữ liệu → Mô hình & Demo → Kết luận) và ô Kế hoạch phát triển dự án.', snippet: '' },
+          { time: '55–95\'', title: 'Chặng 3: Dựng Slide & đóng gói README.md', detail: 'Chuyển 4 hồi lên Slide (ít chữ, nhiều biểu đồ rõ số liệu), viết README.md và xuất slides/SPCK_Presentation.pdf.', snippet: '' },
+          { time: '95–120\'', title: 'Chặng 4: Tập thuyết trình & nộp SPCK_Final', detail: 'Tự chấm Barem 20 tiêu chí (5/5), nhờ bạn/thầy hỏi thử phản biện và nộp trọn bộ lên Drive.', snippet: '' }
+        ],
         tasks: [
-          { id: 'w4t1', text: 'Hoàn thiện Slide thuyết trình theo cấu trúc Data Story (Vấn đề → Dữ liệu chứng minh → Mô hình & Demo → Kết luận/Hành động).' },
-          { id: 'w4t2', text: 'Đóng gói toàn bộ thư mục dự án, file requirements.txt và README.md.' },
-          { id: 'w4t3', text: 'Luyện tập thuyết trình thử (Rehearsal): phong thái tự tin, giao tiếp mắt, chuẩn bị câu hỏi tương tác với khán giả.' },
-          { id: 'w4t4', text: 'Ôn tập trả lời phản biện: kỹ thuật xử lý dữ liệu, chỉ số hồi quy tuyến tính, và 1 câu hỏi nâng cao từ BGK.' },
-          { id: 'w4t5', text: 'Bảo vệ chính thức & ghi lại phần tự đánh giá bản thân sau góp ý của BGK/khán giả.' }
+          { id: 'w4t1', text: 'Hoàn thiện khung Data Story 4 hồi (Vấn đề → Dữ liệu → Mô hình & Demo → Kết luận) và Kế hoạch phát triển.' },
+          { id: 'w4t2', text: 'Hoàn thiện Slide thuyết trình (SPCK_Presentation.pdf) cùng README.md và requirements.txt.' },
+          { id: 'w4t3', text: 'Tập thuyết trình 3–5 phút: phong thái tự tin, giao tiếp mắt và chuẩn bị câu hỏi tương tác khán giả.' },
+          { id: 'w4t4', text: 'Ôn câu hỏi phản biện (kỹ thuật xử lý dữ liệu, hồi quy tuyến tính) và tự chấm Barem 20 tiêu chí.' }
+        ]
+      },
+      {
+        id: 'w5',
+        target: null,
+        badge: 'Bài 14 · Ngày Bảo vệ',
+        title: 'Thuyết trình dự án cuối khóa & Tự đánh giá',
+        goal: 'Tự tin trình bày hành trình làm dự án và Data Story trước Ban Giám Khảo/khán giả, tương tác hỏi đáp và ghi lại tự đánh giá để hoàn thiện bản thân.',
+        timeSplit: '20\' Mở máy & test demo • 80\' Thuyết trình & Hỏi đáp chính thức • 20\' Góp ý & Tự đánh giá',
+        output: 'Bảo vệ chính thức',
+        headClass: 'w5',
+        accept: '',
+        uploadHint: '',
+        tiers: {
+          standard: 'Trình bày mạch lạc đủ 4 hồi Data Story, demo được app.py chạy ổn định và trả lời được câu hỏi cơ bản về dữ liệu/mô hình.',
+          advanced: 'Thuyết trình truyền cảm hứng, tương tác tốt với khán giả, phản biện sắc bén bằng số liệu thật và nêu rõ kế hoạch nâng cấp.'
+        },
+        stages: [
+          { time: '0–20\'', title: 'Chặng 1: Chuẩn bị kỹ thuật trước giờ G', detail: 'Mở sẵn Slide, chạy sẵn streamlit run app.py trong .venv, kiểm tra mạng/cáp trình chiếu và chuẩn bị 1 kịch bản nhập liệu demo hay.', snippet: 'streamlit run app.py' },
+          { time: '20–100\'', title: 'Chặng 2: Thuyết trình & Tương tác hỏi đáp', detail: 'Trình bày quá trình làm việc & kết quả theo Data Story, mời khán giả thử đoán kết quả trước khi bấm nút Dự đoán!', snippet: '' },
+          { time: '100–120\'', title: 'Chặng 3: Ghi nhận góp ý & Tự đánh giá', detail: 'Ghi lại câu hỏi khán giả, góp ý của BGK và phần tự đánh giá của bản thân rồi bấm Lưu tự đánh giá lên Drive.', snippet: '' }
+        ],
+        tasks: [
+          { id: 'w5t1', text: 'Mở sẵn Slide và chạy thử demo app.py trơn tru trước khi lên trình bày.' },
+          { id: 'w5t2', text: 'Hoàn thành phần thuyết trình Data Story và tương tác trả lời câu hỏi BGK/khán giả.' },
+          { id: 'w5t3', text: 'Ghi lại góp ý của BGK, tự đánh giá điểm mạnh/cần cải thiện và bấm Lưu lên Drive.' }
         ]
       }
     ];
@@ -1560,61 +1896,63 @@ if st.button("Du doan"):
         groupName: '1. Tư duy máy tính, tư duy thuật toán',
         maxScore: 2.0,
         items: [
-          { id: 'b1', text: 'Xác định vấn đề và đặt câu hỏi thống kê rõ ràng', max: 0.25 },
-          { id: 'b2', text: 'Thu thập dữ liệu phù hợp từ nguồn mở uy tín', max: 0.25 },
-          { id: 'b3', text: 'Làm sạch dữ liệu (giá trị thiếu, sai kiểu, trùng lặp)', max: 0.25 },
-          { id: 'b4', text: 'Biến đổi dữ liệu (Data Transformation) có ý nghĩa', max: 0.25 },
-          { id: 'b5', text: 'Lọc, nhóm (groupby) và sắp xếp (sort_values) dữ liệu', max: 0.25 },
-          { id: 'b6', text: 'Trực quan hóa dữ liệu (tối thiểu 2 biểu đồ phù hợp)', max: 0.25 },
-          { id: 'b7', text: 'Xây dựng và áp dụng mô hình Hồi quy tuyến tính', max: 0.25 },
-          { id: 'b8', text: 'Phân chia tập Train/Test và đánh giá mô hình hợp lý', max: 0.25 }
+          { id: 'b1', text: 'Xây dựng câu hỏi thống kê có ý nghĩa, giải quyết phần nào vấn đề đã chọn', max: 0.25 },
+          { id: 'b2', text: 'Thu thập dữ liệu hợp lý, phù hợp để trả lời câu hỏi thống kê', max: 0.25 },
+          { id: 'b3', text: 'Lựa chọn các kỹ thuật làm sạch dữ liệu hiệu quả', max: 0.25 },
+          { id: 'b4', text: 'Áp dụng biến đổi dữ liệu để tạo hàng/cột dữ liệu mới', max: 0.25 },
+          { id: 'b5', text: 'Áp dụng lọc – nhóm – sắp xếp dữ liệu hợp lý để tổng hợp', max: 0.25 },
+          { id: 'b6', text: 'Trực quan hóa dữ liệu hiệu quả (tối thiểu 02 biểu đồ)', max: 0.25 },
+          { id: 'b7', text: 'Sử dụng mô hình hồi quy tuyến tính để phân tích dự đoán', max: 0.25 },
+          { id: 'b8', text: 'Áp dụng quy trình huấn luyện – đánh giá với mô hình (Train/Test)', max: 0.25 }
         ]
       },
       {
         groupName: '2. Tư duy sáng tạo',
-        maxScore: 0.75,
+        maxScore: 0.5,
         items: [
-          { id: 'b9', text: 'Đề tài giải quyết vấn đề thực tế cấp cộng đồng', max: 0.25 },
-          { id: 'b10', text: 'Sản phẩm sáng tạo, được khán giả đón nhận tốt', max: 0.50 }
+          { id: 'b9', text: 'Vấn đề đến từ thực tế ở mức độ cộng đồng (gia đình, lớp, trường, xã hội)', max: 0.25 },
+          { id: 'b10', text: 'Ý tưởng độc đáo, sáng tạo, hạn chế dùng lại ý tưởng sản phẩm mẫu', max: 0.25 }
         ]
       },
       {
         groupName: '3. Kỹ năng giao tiếp, hợp tác',
         maxScore: 1.0,
         items: [
-          { id: 'b11', text: 'Tự tìm hiểu hàm/lớp/công nghệ ngoài chương trình qua doc', max: 0.25 },
-          { id: 'b12', text: 'Phong thái thuyết trình tự tin, tương tác tốt với khán giả', max: 0.25 },
-          { id: 'b13', text: 'Xây dựng câu chuyện dữ liệu (Data Story) mạch lạc', max: 0.25 },
-          { id: 'b14', text: 'Biết tự đánh giá và rút kinh nghiệm sau góp ý', max: 0.25 }
+          { id: 'b11', text: 'Sử dụng hàm/lớp/công nghệ ngoài chương trình thông qua documentation', max: 0.25 },
+          { id: 'b12', text: 'Phong thái tự tin khi trình bày và giao tiếp, có tương tác với khán giả', max: 0.25 },
+          { id: 'b13', text: 'Trình bày câu chuyện dữ liệu hấp dẫn, đủ mục tiêu, kết luận/hành động', max: 0.25 },
+          { id: 'b14', text: 'Tự đánh giá lại dự án sau khi trao đổi với khán giả và BGK góp ý', max: 0.25 }
         ]
       },
       {
         groupName: '4. Giải quyết vấn đề',
         maxScore: 0.75,
         items: [
-          { id: 'b15', text: 'Trả lời đúng câu hỏi kỹ thuật phân tích dữ liệu', max: 0.25 },
-          { id: 'b16', text: 'Trả lời đúng câu hỏi về hồi quy tuyến tính', max: 0.25 },
-          { id: 'b17', text: 'Trả lời tốt 1 câu hỏi nâng cao từ BGK', max: 0.25 }
+          { id: 'b15', text: 'Trả lời được các câu hỏi về kỹ thuật phân tích dữ liệu', max: 0.25 },
+          { id: 'b16', text: 'Trả lời được các câu hỏi về mô hình hồi quy tuyến tính', max: 0.25 },
+          { id: 'b17', text: 'Có kế hoạch tiếp tục phát triển / hoàn thiện dự án', max: 0.25 }
         ]
       },
       {
         groupName: '5. Kỹ năng sử dụng máy tính',
-        maxScore: 0.5,
+        maxScore: 0.75,
         items: [
-          { id: 'b18', text: 'Thiết kế ứng dụng Streamlit logic, dễ dùng và thẩm mỹ', max: 0.25 },
-          { id: 'b19', text: 'Sử dụng định dạng Notebook (.ipynb) để phân tích dữ liệu', max: 0.25 }
+          { id: 'b18', text: 'Thiết kế Slide / ứng dụng Streamlit logic và thẩm mỹ', max: 0.25 },
+          { id: 'b19', text: 'Sử dụng định dạng Notebook (.ipynb) để phân tích dữ liệu', max: 0.25 },
+          { id: 'b20', text: 'Quản lý tốt source code (dữ liệu, chia hàm – class – module,...)', max: 0.25 }
         ]
       }
     ];
 
     const PROMPTS_META = [
-      { id: 'p0', week: 'Tuần 0 • Trước Tuần 1', title: 'Cài .venv, đóng gói model.pkl & chạy khung Streamlit', icon: '🧭' },
-      { id: 'p1a', week: 'Tuần 1', title: 'Hiểu rõ dữ liệu & gợi ý câu hỏi thống kê', icon: '🔍' },
-      { id: 'p1', week: 'Tuần 1', title: 'Ý tưởng & Câu hỏi thống kê', icon: '💡' },
-      { id: 'p2', week: 'Tuần 2', title: 'Làm sạch dữ liệu, cột mới & biểu đồ EDA', icon: '🧹' },
-      { id: 'p3', week: 'Tuần 3', title: 'Hồi quy Đơn/Đa biến (10 bước) & đóng gói model.pkl', icon: '📈' },
-      { id: 'p4', week: 'Tuần 3–4', title: 'Sửa lỗi & nâng cấp Streamlit từ documentation', icon: '🛠️' },
-      { id: 'p5', week: 'Tuần 4', title: 'Slide Data Story & luyện phản biện BGK', icon: '🎤' }
+      { id: 'p0', week: 'Tuần 0 • Trước Bài 10', title: 'Cài .venv, đóng gói model.pkl & chạy khung Streamlit', icon: '🧭' },
+      { id: 'p1a', week: 'Bài 10 · Tuần 1', title: 'Hiểu rõ dữ liệu & gợi ý câu hỏi thống kê', icon: '🔍' },
+      { id: 'p1', week: 'Bài 10 · Tuần 1', title: 'Chốt Problem Statement & khung App', icon: '💡' },
+      { id: 'p2', week: 'Bài 11 · Tuần 2', title: 'Làm sạch dữ liệu, cột mới & groupby', icon: '🧹' },
+      { id: 'p3', week: 'Bài 12 · Tuần 3', title: 'Hồi quy Đơn/Đa biến (10 bước) & đóng gói model.pkl', icon: '📈' },
+      { id: 'p4', week: 'Bài 12 · Tuần 3', title: 'Sửa lỗi & nâng cấp Streamlit từ documentation', icon: '🛠️' },
+      { id: 'p5', week: 'Bài 13 · Tuần 4', title: 'Data Story 4 hồi, Kế hoạch phát triển & BGK', icon: '🎤' },
+      { id: 'p6', week: 'Bài 14 · Ngày Bảo vệ', title: 'Tổng kết tự đánh giá (Barem #14) & hướng nâng cấp', icon: '🎓' }
     ];
 
     function defState() {
@@ -1627,12 +1965,19 @@ if st.button("Du doan"):
         tasks: {},
         barem: {},
         weeks: {
-          w1: { problem: '', questions: '', dataSource: '', links: '' },
+          w1: {
+            ds1Name: '', ds1Info: '',
+            ds2Name: '', ds2Info: '',
+            ds3Name: '', ds3Info: '',
+            chosenDataset: '1', chosenReason: '',
+            problem: '', questions: '', dataSource: '', links: ''
+          },
           w2: { cleaningSteps: '', newColumns: '', chartInsights: '', links: '' },
-          w3: { mlFeatures: '', r2Score: '', mseScore: '', extraTech: '', links: '' },
-          w4: { dataStory: '', defensePrep: '', selfReflection: '', links: '' }
+          w3: { mlFeatures: '', r2Score: '', mseScore: '', codeStructure: '', extraTech: '', links: '' },
+          w4: { storyAct1: '', storyAct2: '', storyAct3: '', storyAct4: '', futurePlan: '', defensePrep: '', links: '' },
+          w5: { audienceQuestion: '', bgkFeedback: '', selfReflection: '' }
         },
-        aiLogs: { w1: '', w2: '', w3: '', w4: '' },
+        aiLogs: { w1: '', w2: '', w3: '', w4: '', w5: '' },
         submissions: {}
       };
     }
@@ -1732,98 +2077,243 @@ if st.button("Du doan"):
       var w2 = wks.w2 || {};
       var w3 = wks.w3 || {};
       var w4 = wks.w4 || {};
+      var w5 = wks.w5 || {};
 
       var student = String(f.studentName || '').trim() || 'học sinh';
       var project = String(f.projectName || '').trim() || '[Ghi tên đề tài/chủ đề]';
       var problem = String(w1.problem || '').trim();
       var questions = String(w1.questions || '').trim();
-      var dataSrc = String(w1.dataSource || '').trim() || '[tên bộ dữ liệu .csv, số dòng/cột]';
+      var chosenIdx = String(w1.chosenDataset || '1');
+      var chosenName = String(w1['ds' + chosenIdx + 'Name'] || '').trim();
+      var chosenInfo = String(w1['ds' + chosenIdx + 'Info'] || '').trim();
+      var chosenReason = String(w1.chosenReason || '').trim();
+      var dsSummaryList = ['1', '2', '3'].map(function (n) {
+        var nm = String(w1['ds' + n + 'Name'] || '').trim();
+        var inf = String(w1['ds' + n + 'Info'] || '').trim();
+        if (!nm && !inf) return '';
+        return '  - Dataset ' + n + (chosenIdx === n ? ' (đang chọn)' : '') + ': ' + (nm || '[Chưa đặt tên]') + (inf ? ' — ' + inf : '');
+      }).filter(Boolean);
+      var dataSrc = String(w1.dataSource || '').trim() ||
+        (chosenName ? (chosenName + (chosenInfo ? ' (' + chosenInfo + ')' : '')) : '[tên bộ dữ liệu .csv, số dòng/cột]');
       var cleanSteps = String(w2.cleaningSteps || '').trim();
       var newCols = String(w2.newColumns || '').trim();
       var chartInsights = String(w2.chartInsights || '').trim();
       var mlFeatures = String(w3.mlFeatures || '').trim() || '[biến X, biến y và tỷ lệ Train/Test]';
       var r2 = String(w3.r2Score || '').trim() || '[giá trị R2]';
       var mse = String(w3.mseScore || '').trim() || '[giá trị MSE]';
+      var codeStruct = String(w3.codeStructure || '').trim();
       var extraTech = String(w3.extraTech || '').trim() || 'st.metric / st.cache_data';
-      var dataStory = String(w4.dataStory || '').trim();
+      var storyParts = [w4.storyAct1, w4.storyAct2, w4.storyAct3, w4.storyAct4].map(function (s) { return String(s || '').trim(); });
+      var dataStory = storyParts.some(Boolean)
+        ? ('Hồi 1 (Vấn đề): ' + (storyParts[0] || '...') + ' | Hồi 2 (Dữ liệu): ' + (storyParts[1] || '...') + ' | Hồi 3 (Mô hình/Demo): ' + (storyParts[2] || '...') + ' | Hồi 4 (Kết luận): ' + (storyParts[3] || '...'))
+        : String(w4.dataStory || '').trim();
+      var futurePlan = String(w4.futurePlan || '').trim();
       var defensePrep = String(w4.defensePrep || '').trim();
-      var selfRef = String(w4.selfReflection || '').trim();
+      var audienceQuestion = String(w5.audienceQuestion || '').trim();
+      var bgkFeedback = String(w5.bgkFeedback || '').trim();
+      var selfReflection = String(w5.selfReflection || '').trim();
       var baremTotal = calcBarem(st).total.toFixed(2);
 
       if (promptId === 'p0') {
-        return 'Tôi (' + student + ') đang chuẩn bị môi trường cho dự án SPCK khóa CSA với đề tài: "' + project + '" (dữ liệu dự kiến: ' + dataSrc + '). Hãy giúp tôi:\n' +
-          '1. Kiểm tra cấu trúc thư mục chuẩn (data/, notebooks/, slides/, app.py, model.pkl, requirements.txt).\n' +
-          '2. Giải thích ngắn gọn cách kích hoạt .venv và xử lý lỗi thường gặp khi chạy pip install -r requirements.txt.\n' +
-          '3. Hướng dẫn cách kiểm tra nhanh file model.pkl (' + mlFeatures + ') bằng joblib.load() trước khi chạy streamlit run app.py.';
+        return [
+          '[VAI TRÒ]',
+          'Hãy đóng vai gia sư Python & Data Science hướng dẫn học sinh THPT (khóa CSA) thiết lập dự án đầu tiên.',
+          '',
+          '[BỐI CẢNH & DỮ LIỆU]',
+          '- Học sinh: ' + student,
+          '- Đề tài SPCK: "' + project + '"',
+          '- Dữ liệu dự kiến: ' + dataSrc,
+          '- Mô hình dự kiến: ' + mlFeatures,
+          '',
+          '[YÊU CẦU]',
+          '1. Kiểm tra cây thư mục chuẩn (data/, notebooks/, slides/, app.py, model.pkl, requirements.txt, README.md).',
+          '2. Giải thích ngắn gọn cách kích hoạt .venv và xử lý lỗi thường gặp khi chạy pip install -r requirements.txt.',
+          '3. Hướng dẫn cách kiểm tra nhanh file model.pkl (' + mlFeatures + ') bằng joblib.load() trước khi chạy streamlit run app.py.',
+          '',
+          '[RÀNG BUỘC]',
+          '- Trình bày ngắn gọn theo từng bước, ưu tiên lệnh chạy được cả macOS/Windows.',
+          '- Giải thích dễ hiểu, không thêm công cụ ngoài danh sách thư viện cơ bản.'
+        ].join('\n');
       }
       if (promptId === 'p1a') {
-        var lines1a = [
-          'Tôi là học sinh đang làm dự án phân tích dữ liệu (SPCK khóa CSA) với đề tài: "' + project + '".',
-          'Bộ dữ liệu tôi dự kiến dùng là: "' + dataSrc + '".'
+        var ctx1a = [
+          '- Đề tài SPCK: "' + project + '"',
+          '- Bộ dữ liệu đang chọn: "' + dataSrc + '"' + (chosenReason ? ' (lý do: ' + chosenReason + ')' : '')
         ];
-        if (problem) lines1a.push('Vấn đề tôi muốn giải quyết: "' + problem + '".');
-        if (questions) lines1a.push('Một số ý câu hỏi tôi đang nghĩ tới: "' + questions + '".');
-        lines1a.push('Hãy đóng vai trợ lý hướng dẫn tôi theo 3 bước:');
-        lines1a.push('1. Giải thích ý nghĩa từng cột trong dữ liệu "' + dataSrc + '", phân loại kiểu dữ liệu (số, phân loại, thời gian) và những giá trị bất thường/thiếu cần lưu ý.');
-        lines1a.push('2. Chỉ ra cột nào có thể làm biến đầu vào (X) và cột nào phù hợp làm biến mục tiêu (y) cho bài toán hồi quy tuyến tính.');
-        lines1a.push('3. Dựa trên chính các cột trong dữ liệu này, gợi ý cho tôi 3–4 câu hỏi thống kê cụ thể, có ý nghĩa thực tế (kèm gợi ý biểu đồ phù hợp để trả lời từng câu).');
-        lines1a.push('*(Lưu ý: Nếu cần xem trước dữ liệu, tôi sẽ dán thêm 5 dòng đầu của bảng CSV bên dưới.)*');
-        return lines1a.join('\n');
+        if (dsSummaryList.length) {
+          ctx1a.push('- Danh sách 3 dataset đã tìm:');
+          dsSummaryList.forEach(function (row) { ctx1a.push(row); });
+        }
+        if (problem) ctx1a.push('- Vấn đề muốn giải quyết: "' + problem + '"');
+        if (questions) ctx1a.push('- Ý tưởng câu hỏi đang nghĩ tới: "' + questions + '"');
+        return [
+          '[VAI TRÒ]',
+          'Hãy đóng vai gia sư Data Science hướng dẫn học sinh THPT (khóa CSA) hiểu dữ liệu và đặt câu hỏi thống kê.',
+          '',
+          '[BỐI CẢNH & DỮ LIỆU]',
+          ctx1a.join('\n'),
+          '',
+          '[YÊU CẦU]',
+          (dsSummaryList.length
+            ? '1. So sánh nhanh các dataset ở trên và nhận xét bộ nào sạch, dễ làm hồi quy tuyến tính và dễ kể chuyện cộng đồng nhất.\n'
+            : '1. Giải thích ý nghĩa từng cột trong dữ liệu "' + dataSrc + '", phân loại kiểu dữ liệu (số, phân loại, thời gian) và lưu ý giá trị thiếu/bất thường.\n') +
+          '2. Với bộ "' + dataSrc + '", chỉ ra cột nào nên làm biến đầu vào (X) và cột nào phù hợp làm biến mục tiêu (y) cho hồi quy tuyến tính.\n' +
+          '3. Dựa trên chính các cột trong dữ liệu, gợi ý 3–4 câu hỏi thống kê có ý nghĩa thực tế (kèm gợi ý biểu đồ phù hợp cho từng câu).',
+          '',
+          '[RÀNG BUỘC]',
+          '- Giải thích ngắn gọn, dễ hiểu với học sinh 14–18 tuổi; không tự bịa tên cột hay số liệu chưa có.',
+          '- Ghi rõ bước tiếp theo em cần kiểm tra trực tiếp trên bảng dữ liệu thật.',
+          '*(Dán thêm kết quả df.info() và df.head(5) ngay bên dưới trước khi gửi.)*'
+        ].join('\n');
       }
       if (promptId === 'p1') {
-        var lines1 = ['Tôi là học sinh làm dự án SPCK khóa CSA với đề tài: "' + project + '" (dữ liệu: ' + dataSrc + ').'];
-        if (problem) {
-          lines1.push('Problem Statement nháp của tôi: "' + problem + '".');
-          lines1.push('1. Hãy góp ý chỉnh sửa Problem Statement trên cho ngắn gọn, rõ tác động cộng đồng hơn.');
-        } else {
-          lines1.push('1. Hãy gợi ý 1 Problem Statement ngắn gọn gắn với vấn đề thực tế cộng đồng.');
-        }
-        if (questions) {
-          lines1.push('Các câu hỏi thống kê tôi đã đặt: "' + questions + '".');
-          lines1.push('2. Đánh giá xem các câu hỏi này đã trả lời được bằng bảng dữ liệu chưa và gợi ý câu cần bổ sung.');
-        } else {
-          lines1.push('2. Gợi ý 3–4 câu hỏi thống kê cụ thể có thể trả lời bằng dữ liệu bảng (.csv).');
-        }
-        lines1.push('3. Kiểm tra xem bộ dữ liệu "' + dataSrc + '" cần các cột nào quan trọng nhất để dựng khung app.py ở Tuần 1.');
-        return lines1.join('\n');
+        var ctx1 = [
+          '- Đề tài SPCK: "' + project + '"',
+          '- Bộ dữ liệu chốt: ' + dataSrc + (chosenReason ? ' (lý do: ' + chosenReason + ')' : '')
+        ];
+        if (problem) ctx1.push('- Problem Statement nháp: "' + problem + '"');
+        if (questions) ctx1.push('- Câu hỏi thống kê nháp: "' + questions + '"');
+        return [
+          '[VAI TRÒ]',
+          'Hãy đóng vai cố vấn dự án Khoa học Dữ liệu (khóa CSA) góp ý đề tài ngắn gọn và thực tế.',
+          '',
+          '[BỐI CẢNH & DỮ LIỆU]',
+          ctx1.join('\n'),
+          '',
+          '[YÊU CẦU]',
+          (problem
+            ? '1. Góp ý chỉnh sửa Problem Statement trên cho ngắn gọn, rõ đối tượng và tác động cộng đồng hơn.\n'
+            : '1. Gợi ý 1 Problem Statement ngắn gọn gắn với vấn đề thực tế cộng đồng.\n') +
+          (questions
+            ? '2. Đánh giá xem các câu hỏi thống kê trên có trả lời được bằng dữ liệu bảng chưa và gợi ý câu cần tinh chỉnh.\n'
+            : '2. Gợi ý 3–4 câu hỏi thống kê cụ thể có thể trả lời bằng dữ liệu bảng (.csv).\n') +
+          '3. Liệt kê các cột quan trọng nhất cần giữ lại khi dựng khung app.py đầu tiên ở Bài 10.',
+          '',
+          '[RÀNG BUỘC]',
+          '- Bám sát đúng dữ liệu "' + dataSrc + '", không tự bịa số liệu.',
+          '- Đề xuất vừa sức làm trong 4 tuần (phân biệt rõ phần Chuẩn và phần Nâng cao nếu có).'
+        ].join('\n');
       }
       if (promptId === 'p2') {
-        var lines2 = ['Tôi đang làm Tuần 2 (EDA & Tiền xử lý) cho đề tài "' + project + '" với dữ liệu "' + dataSrc + '".'];
-        if (cleanSteps) lines2.push('- Các bước làm sạch tôi đã làm: "' + cleanSteps + '".');
-        if (newCols) lines2.push('- Cột mới / phép nhóm tôi đã dùng: "' + newCols + '".');
-        if (chartInsights) lines2.push('- Kết luận sơ bộ từ biểu đồ: "' + chartInsights + '".');
-        lines2.push('Hãy giúp tôi:');
-        lines2.push(cleanSteps ? '1. Kiểm tra xem các bước làm sạch trên còn sót trường hợp thiếu, sai kiểu hay trùng lặp nào không.' : '1. Hướng dẫn từng bước kiểm tra và xử lý giá trị thiếu, sai kiểu dữ liệu, dòng trùng lặp bằng pandas.');
-        lines2.push(newCols ? '2. Gợi ý cách trình bày kết quả groupby/sort_values của "' + newCols + '" lên bảng Streamlit thật rõ.' : '2. Gợi ý 2 ý tưởng tạo cột mới (Data Transformation) có ý nghĩa và ví dụ groupby + sort_values.');
-        lines2.push('3. Gợi ý 2–4 biểu đồ trực quan hóa trả lời đúng câu hỏi thống kê' + (chartInsights ? ' và kiểm chứng nhận xét "' + chartInsights + '".' : '.'));
-        return lines2.join('\n');
+        var ctx2 = [
+          '- Đề tài SPCK: "' + project + '"',
+          '- Bộ dữ liệu: "' + dataSrc + '"'
+        ];
+        if (cleanSteps) ctx2.push('- Các bước làm sạch đã làm: "' + cleanSteps + '"');
+        if (newCols) ctx2.push('- Cột mới / phép nhóm đã dùng: "' + newCols + '"');
+        if (chartInsights) ctx2.push('- Insight sơ bộ: "' + chartInsights + '"');
+        return [
+          '[VAI TRÒ]',
+          'Hãy đóng vai gia sư pandas & EDA hướng dẫn học sinh CSA làm sạch và phân tích dữ liệu.',
+          '',
+          '[BỐI CẢNH & DỮ LIỆU]',
+          ctx2.join('\n'),
+          '',
+          '[YÊU CẦU]',
+          (cleanSteps
+            ? '1. Kiểm tra xem các bước làm sạch trên còn sót trường hợp thiếu (NaN), sai kiểu dữ liệu hay trùng lặp nào không.\n'
+            : '1. Hướng dẫn từng bước kiểm tra và xử lý giá trị thiếu, sai kiểu dữ liệu, dòng trùng lặp.\n') +
+          (newCols
+            ? '2. Gợi ý cách trình bày kết quả groupby/sort_values của "' + newCols + '" thật rõ ràng để chuẩn bị vẽ biểu đồ.\n'
+            : '2. Gợi ý 2 ý tưởng tạo cột mới (Data Transformation) có ý nghĩa kèm ví dụ groupby + sort_values.\n') +
+          '3. Gợi ý 2–4 biểu đồ trả lời đúng câu hỏi thống kê' + (chartInsights ? ' và kiểm chứng nhận xét "' + chartInsights + '".' : '.'),
+          '',
+          '[RÀNG BUỘC]',
+          '- Chỉ dùng pandas cơ bản đã học (drop_duplicates, dropna, fillna, loc, groupby, sort_values).',
+          '- Giải thích từng dòng code ngắn gọn, không tự bịa kết quả số liệu (để em tự chạy Notebook kiểm chứng).'
+        ].join('\n');
       }
       if (promptId === 'p3') {
-        return 'Tôi đang huấn luyện Linear Regression theo khung 10 bước trên lớp cho đề tài "' + project + '":\n' +
-          '- Dữ liệu: ' + dataSrc + '\n' +
-          '- Cấu hình biến & Train/Test: ' + mlFeatures + '\n' +
-          '- Kết quả hiện tại: R2 = ' + r2 + ', MSE = ' + mse + '\n' +
-          'Hãy giúp tôi:\n' +
-          '1. Đánh giá xem với cấu hình "' + mlFeatures + '", nên dùng đơn biến hay đa biến dựa trên ma trận tương quan.\n' +
-          '2. Giải thích ý nghĩa chỉ số R2 = ' + r2 + ' và MSE = ' + mse + ' (kiểm tra dấu hiệu Overfitting/Underfitting).\n' +
-          '3. Rà soát đoạn joblib.dump(model, "../model.pkl") để khi đưa vào app.py dự đoán không bị lệch tên cột.';
+        return [
+          '[VAI TRÒ]',
+          'Hãy đóng vai gia sư Machine Learning hướng dẫn học sinh CSA thực hành Linear Regression theo khung 10 bước trên lớp.',
+          '',
+          '[BỐI CẢNH & DỮ LIỆU]',
+          '- Đề tài SPCK: "' + project + '"',
+          '- Dữ liệu: ' + dataSrc,
+          '- Cấu hình biến & Train/Test: ' + mlFeatures,
+          '- Kết quả hiện tại: R2 = ' + r2 + ', MSE = ' + mse,
+          '',
+          '[YÊU CẦU]',
+          '1. Đánh giá xem với cấu hình "' + mlFeatures + '", nên dùng đơn biến hay đa biến dựa trên ma trận tương quan.',
+          '2. Giải thích ý nghĩa chỉ số R2 = ' + r2 + ' và MSE = ' + mse + ' bằng ngôn ngữ dễ hiểu (kiểm tra dấu hiệu Overfitting/Underfitting).',
+          '3. Rà soát đoạn joblib.dump(model, "../model.pkl") để khi đưa vào app.py dự đoán không bị lệch thứ tự hoặc tên cột.',
+          '',
+          '[RÀNG BUỘC]',
+          '- Bám đúng khung 10 bước scikit-learn (LinearRegression, train_test_split, MAE/MSE/RMSE/R²).',
+          '- Không nhảy sang mô hình phức tạp nếu chưa giải thích xong mô hình Linear Regression cơ bản.'
+        ].join('\n');
       }
       if (promptId === 'p4') {
-        return 'Tôi đang xây dựng ứng dụng Streamlit đơn giản cho đề tài "' + project + '" (mô hình: ' + mlFeatures + ') và muốn áp dụng thêm công nghệ ngoài chương trình: "' + extraTech + '".\n' +
-          'Nếu tôi gặp lỗi sau:\n"[Dán thông báo lỗi hoặc đoạn code ngắn]"\n' +
-          'Hãy giải thích nguyên nhân lỗi bằng ngôn ngữ dễ hiểu, cách sửa gọn nhẹ, và hướng dẫn cách dùng "' + extraTech + '" đúng chuẩn documentation chính thức để tôi tự giải thích được khi bảo vệ.';
+        return [
+          '[VAI TRÒ]',
+          'Hãy đóng vai kỹ sư Python & Streamlit hỗ trợ học sinh CSA debug và tự học từ documentation chính thức.',
+          '',
+          '[BỐI CẢNH & DỮ LIỆU]',
+          '- Đề tài SPCK: "' + project + '"',
+          '- Mô hình đang dùng: ' + mlFeatures + (codeStruct ? ' | Cấu trúc source code: ' + codeStruct : ''),
+          '- Hàm/thư viện muốn tự tìm hiểu (Barem #11): "' + extraTech + '"',
+          '- Lỗi đang gặp: [Dán nguyên thông báo lỗi traceback + 10 dòng code xung quanh vào đây]',
+          '',
+          '[YÊU CẦU]',
+          '1. Chỉ ra nguyên nhân gốc của lỗi bằng ngôn ngữ dễ hiểu.',
+          '2. Đưa ra cách sửa gọn nhẹ nhất (chỉ sửa đúng chỗ lỗi).',
+          '3. Hướng dẫn cách dùng "' + extraTech + '" đúng chuẩn documentation chính thức kèm ví dụ nhỏ để em tự giải thích khi bảo vệ.',
+          '',
+          '[RÀNG BUỘC]',
+          '- Không viết lại toàn bộ file app.py nếu không cần thiết.',
+          '- Giải thích từng dòng code đã sửa để học sinh hiểu và trình bày được trước BGK.'
+        ].join('\n');
       }
-      var lines5 = [
-        'Tôi đang hoàn thiện Tuần 4 (Bảo vệ SPCK) cho đề tài "' + project + '" (mô hình: ' + mlFeatures + ', R2 = ' + r2 + ', MSE = ' + mse + ', điểm Barem tự chấm: ' + baremTotal + '/5.00).'
+      if (promptId === 'p6') {
+        var ctx6 = [
+          '- Đề tài SPCK: "' + project + '" (R2 = ' + r2 + ', điểm Barem tự chấm: ' + baremTotal + '/5.00)'
+        ];
+        if (audienceQuestion) ctx6.push('- Câu hỏi khán giả / BGK: "' + audienceQuestion + '"');
+        if (bgkFeedback) ctx6.push('- Góp ý từ BGK: "' + bgkFeedback + '"');
+        if (selfReflection) ctx6.push('- Tự đánh giá nháp của em: "' + selfReflection + '"');
+        if (futurePlan) ctx6.push('- Kế hoạch phát triển đã ghi: "' + futurePlan + '"');
+        return [
+          '[VAI TRÒ]',
+          'Hãy đóng vai cố vấn tổng kết dự án & phản biện giúp học sinh CSA hoàn thành tốt Bài 14 (Ngày Bảo vệ).',
+          '',
+          '[BỐI CẢNH & DỮ LIỆU]',
+          ctx6.join('\n'),
+          '',
+          '[YÊU CẦU]',
+          '1. Chuẩn bị 3 gợi ý trả lời nhanh, tự tin nếu BGK hỏi xoáy trước giờ G (dựa trên số liệu thật của dự án).',
+          '2. Từ góp ý của BGK và ý nháp của em, giúp biên tập đoạn tự đánh giá trung thực đạt tiêu chí Barem #14.',
+          '3. Đề xuất 2 bước nâng cấp thực tế sau khóa học dựa trên hạn chế hiện tại của dự án.',
+          '',
+          '[RÀNG BUỘC]',
+          '- Viết bằng giọng văn tự nhiên, trung thực của học sinh 14–18 tuổi; không phóng đại kết quả hay bịa số liệu.'
+        ].join('\n');
+      }
+      var ctx5 = [
+        '- Đề tài SPCK: "' + project + '" (mô hình: ' + mlFeatures + ', R2 = ' + r2 + ', MSE = ' + mse + ', điểm Barem tự chấm: ' + baremTotal + '/5.00)',
+        '- Dữ liệu: ' + dataSrc
       ];
-      if (dataStory) lines5.push('- Tóm tắt Data Story hiện tại của tôi: "' + dataStory + '".');
-      if (defensePrep) lines5.push('- Ý trả lời phản biện tôi đã chuẩn bị: "' + defensePrep + '".');
-      if (selfRef) lines5.push('- Tự đánh giá hiện tại: "' + selfRef + '".');
-      lines5.push('Hãy giúp tôi:');
-      lines5.push(dataStory ? '1. Chỉnh sửa lại mạch Data Story 4 hồi trên cho súc tích, thuyết phục khi thuyết trình trong 3–5 phút.' : '1. Sắp xếp nội dung Slide theo cấu trúc Data Story 4 hồi (Vấn đề → Dữ liệu → Mô hình & Demo → Kết luận).');
-      lines5.push('2. Đóng vai Ban Giám Khảo hỏi tôi 3 câu phản biện xoáy đúng vào dữ liệu "' + dataSrc + '" và chỉ số R2 = ' + r2 + ' (1 câu xử lý dữ liệu, 1 câu hồi quy tuyến tính, 1 câu nâng cao thực tế).');
-      lines5.push('3. Gợi ý 1–2 điểm tôi có thể nâng cấp thêm nếu còn thời gian.');
-      return lines5.join('\n');
+      if (dataStory) ctx5.push('- Khung Data Story 4 hồi: "' + dataStory + '"');
+      if (futurePlan) ctx5.push('- Kế hoạch phát triển tiếp theo: "' + futurePlan + '"');
+      if (defensePrep) ctx5.push('- Ý trả lời phản biện đã chuẩn bị: "' + defensePrep + '"');
+      return [
+        '[VAI TRÒ]',
+        'Hãy đóng vai Ban Giám Khảo & huấn luyện viên kể chuyện dữ liệu (Data Story) cho học sinh CSA ở Bài 13.',
+        '',
+        '[BỐI CẢNH & DỮ LIỆU]',
+        ctx5.join('\n'),
+        '',
+        '[YÊU CẦU]',
+        (dataStory
+          ? '1. Góp ý chỉnh sửa mạch Data Story 4 hồi trên cho súc tích, có điểm nhấn để trình bày trong 3–5 phút.\n'
+          : '1. Sắp xếp nội dung Slide theo cấu trúc Data Story 4 hồi (Vấn đề → Dữ liệu → Mô hình & Demo → Kết luận).\n') +
+        '2. Đóng vai BGK hỏi 3 câu phản biện xoáy đúng vào dữ liệu "' + dataSrc + '" và R2 = ' + r2 + ' (1 câu xử lý dữ liệu, 1 câu hồi quy tuyến tính, 1 câu kế hoạch phát triển).\n' +
+        '3. Gợi ý 1–2 cách tương tác với khán giả khi demo trực tiếp app.py.',
+        '',
+        '[RÀNG BUỘC]',
+        '- Giữ mạch kể chuyện trung thực với dữ liệu thật, không bịa insight hay thổi phồng độ chính xác của mô hình.',
+        '- Gợi ý câu từ ngắn gọn, tự tin, dễ đưa lên Slide (ít chữ, tập trung vào biểu đồ).'
+      ].join('\n');
     }
 
     function buildFolderTree(st) {
@@ -1863,7 +2353,7 @@ if st.button("Du doan"):
 
       for (var w = 0; w < WEEKS_DATA.length; w++) {
         var wk = WEEKS_DATA[w];
-        var subStatus = (st.submissions && st.submissions[wk.target]) ? (' · Đã nộp: ' + st.submissions[wk.target]) : '';
+        var subStatus = (wk.target && st.submissions && st.submissions[wk.target]) ? (' · Đã nộp: ' + st.submissions[wk.target]) : '';
         lines.push('[' + wk.badge + '] ' + wk.title + ' (Đầu ra: ' + wk.output + subStatus + ')');
         for (var t = 0; t < wk.tasks.length; t++) {
           var task = wk.tasks[t];
@@ -1898,7 +2388,7 @@ if st.button("Du doan"):
       filesByWeek: { 'tuan-1': [], 'tuan-2': [], 'tuan-3': [], 'tuan-4': [] },
       pendingFiles: { 'tuan-1': [], 'tuan-2': [], 'tuan-3': [], 'tuan-4': [] }
     };
-    let activeWeekFilter = 'all';
+    let activeWeekFilter = 'w1';
     let activeW1PromptTab = 'p1a';
     let activeW3PromptTab = 'p3';
     let toastTimer = null;
@@ -1954,9 +2444,12 @@ if st.button("Du doan"):
       d.barem = (raw.barem && typeof raw.barem === 'object') ? { ...raw.barem } : {};
       d.submissions = (raw.submissions && typeof raw.submissions === 'object') ? { ...raw.submissions } : {};
       const wIn = raw.weeks || {};
-      ['w1', 'w2', 'w3', 'w4'].forEach((wk) => {
+      ['w1', 'w2', 'w3', 'w4', 'w5'].forEach((wk) => {
         d.weeks[wk] = { ...d.weeks[wk], ...(wIn[wk] || {}) };
       });
+      if (wIn.w4 && wIn.w4.dataStory && !d.weeks.w4.storyAct1) {
+        d.weeks.w4.storyAct1 = wIn.w4.dataStory;
+      }
       d.aiLogs = { ...d.aiLogs, ...(raw.aiLogs || {}) };
       return d;
     }
@@ -2289,21 +2782,39 @@ if st.button("Du doan"):
     function renderWeekWorkspaceFields(wk) {
       const d = (S.weeks && S.weeks[wk.id]) || {};
       if (wk.id === 'w1') {
+        const chosen = String(d.chosenDataset || '1');
+        const dsRows = ['1', '2', '3'].map((num) => `
+          <div class="ds-row ${chosen === num ? 'chosen' : ''}" data-ds-row="${num}">
+            <label class="ds-radio-label">
+              <input type="radio" name="chosenDatasetRadio" value="${num}" data-chosen-ds="${num}" ${chosen === num ? 'checked' : ''} />
+              <span>Chốt bộ ${num}</span>
+            </label>
+            <input type="text" data-wk="w1" data-field="ds${num}Name" value="${esc(d['ds' + num + 'Name'] || '')}" placeholder="Tên dataset ${num} (vd: Kaggle Student Scores)" />
+            <input type="text" data-wk="w1" data-field="ds${num}Info" value="${esc(d['ds' + num + 'Info'] || '')}" placeholder="Số dòng/cột &amp; cột X, y dự kiến..." />
+          </div>`).join('');
         return `
           <div class="ws-box">
-            <div class="ws-box-title">📝 Phiếu thực hành Tuần 1 (Lab10)</div>
+            <div class="ws-box-title">📝 Phiếu thực hành Bài 10 (So sánh 3 dataset &amp; Chốt đề tài)</div>
+            <div class="field">
+              <label>Bảng so sánh nhanh 3 dataset đã tìm ở buổi đầu (tích chọn 1 bộ chốt):</label>
+              <div class="ds-compare-table">${dsRows}</div>
+            </div>
             <div class="ws-fields">
               <div class="field">
+                <label>Lý do chọn dataset này (dễ làm hồi quy / gần gũi thực tế / dữ liệu sạch?)</label>
+                <input type="text" data-wk="w1" data-field="chosenReason" value="${esc(d.chosenReason || '')}" placeholder="Ví dụ: Có đủ 500 dòng, 4 cột số rõ ràng làm X/y..." />
+              </div>
+              <div class="field">
+                <label>Nguồn bộ dữ liệu chốt &amp; quy mô (tự ghép vào Prompt AI)</label>
+                <input type="text" data-wk="w1" data-field="dataSource" value="${esc(d.dataSource || '')}" placeholder="Ví dụ: Kaggle Student Performance (1000 dòng, 8 cột)" />
+              </div>
+              <div class="field">
                 <label>Problem Statement (vấn đề cộng đồng muốn giải quyết)</label>
-                <textarea data-wk="w1" data-field="problem" placeholder="Ví dụ: Học sinh THPT thường chưa biết yếu tố nào ảnh hưởng mạnh nhất đến điểm thi...">${esc(d.problem || '')}</textarea>
+                <textarea data-wk="w1" data-field="problem" placeholder="Ví dụ: Học sinh THPT chưa biết yếu tố nào ảnh hưởng mạnh nhất đến điểm thi...">${esc(d.problem || '')}</textarea>
               </div>
               <div class="field">
                 <label>3–4 câu hỏi thống kê cần trả lời bằng dữ liệu</label>
                 <textarea data-wk="w1" data-field="questions" placeholder="- Trung bình điểm theo thời gian tự học?&#10;- Có sự khác biệt giữa các nhóm...">${esc(d.questions || '')}</textarea>
-              </div>
-              <div class="field">
-                <label>Nguồn bộ dữ liệu .csv &amp; quy mô (số dòng, số cột)</label>
-                <input type="text" data-wk="w1" data-field="dataSource" value="${esc(d.dataSource || '')}" placeholder="Ví dụ: Kaggle Student Performance (1000 dòng, 8 cột)" />
               </div>
             </div>
           </div>`;
@@ -2311,7 +2822,7 @@ if st.button("Du doan"):
       if (wk.id === 'w2') {
         return `
           <div class="ws-box">
-            <div class="ws-box-title">🧹 Phiếu thực hành Tuần 2 (Lab11)</div>
+            <div class="ws-box-title">🧹 Phiếu thực hành Bài 11 (Làm sạch &amp; Phân tích dữ liệu)</div>
             <div class="ws-fields">
               <div class="field">
                 <label>Các bước làm sạch dữ liệu đã làm (giá trị thiếu, sai kiểu, trùng lặp)</label>
@@ -2322,8 +2833,8 @@ if st.button("Du doan"):
                 <input type="text" data-wk="w2" data-field="newColumns" value="${esc(d.newColumns || '')}" placeholder="Ví dụ: Tạo cột Avg_Score, groupby('Gender').mean().sort_values(...)" />
               </div>
               <div class="field">
-                <label>Kết luận chính rút ra từ 2–4 biểu đồ</label>
-                <textarea data-wk="w2" data-field="chartInsights" placeholder="Ví dụ: Biểu đồ scatter cho thấy số giờ ôn tập tương quan thuận với điểm Toán...">${esc(d.chartInsights || '')}</textarea>
+                <label>Insight ban đầu trả lời câu hỏi thống kê</label>
+                <textarea data-wk="w2" data-field="chartInsights" placeholder="Ví dụ: Nhóm tự học > 3h/ngày có điểm TB cao hơn 1.4 điểm...">${esc(d.chartInsights || '')}</textarea>
               </div>
             </div>
           </div>`;
@@ -2332,7 +2843,7 @@ if st.button("Du doan"):
         const r2Info = analyzeR2(d.r2Score || '');
         return `
           <div class="ws-box">
-            <div class="ws-box-title">🤖 Phiếu thực hành Tuần 3 (Lab12)</div>
+            <div class="ws-box-title">🤖 Phiếu thực hành Bài 12 (Biểu đồ, ML &amp; Streamlit)</div>
             <div class="ws-fields">
               <div class="field">
                 <label>Biến đầu vào (X), biến mục tiêu (y) &amp; tỷ lệ Train/Test</label>
@@ -2349,28 +2860,71 @@ if st.button("Du doan"):
                 </div>
               </div>
               <div id="r2DiagBadge" class="r2-badge ${r2Info.level}">${esc(r2Info.text)}</div>
+              <div class="ws-row2">
+                <div class="field">
+                  <label>Quản lý source code (Barem #20)</label>
+                  <input type="text" data-wk="w3" data-field="codeStructure" value="${esc(d.codeStructure || '')}" placeholder="Vd: Chia hàm trong app.py / tách utils.py" />
+                </div>
+                <div class="field">
+                  <label>Hàm / thư viện ngoài chương trình (Barem #11)</label>
+                  <input type="text" data-wk="w3" data-field="extraTech" value="${esc(d.extraTech || '')}" placeholder="Vd: st.cache_data, st.metric, plotly" />
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+      if (wk.id === 'w4') {
+        return `
+          <div class="ws-box">
+            <div class="ws-box-title">📖 Khung Data Story 4 hồi &amp; Kế hoạch phát triển (Bài 13)</div>
+            <div class="story-grid" style="margin-bottom:10px">
+              <div class="story-card">
+                <label>Hồi 1 · Vấn đề &amp; Lý do chọn đề tài</label>
+                <textarea data-wk="w4" data-field="storyAct1" placeholder="Mở đầu bằng câu chuyện/vấn đề thực tế nào khiến khán giả quan tâm?">${esc(d.storyAct1 || '')}</textarea>
+              </div>
+              <div class="story-card">
+                <label>Hồi 2 · Dữ liệu chứng minh (Insight chính)</label>
+                <textarea data-wk="w4" data-field="storyAct2" placeholder="Số liệu/biểu đồ bất ngờ nhất trả lời câu hỏi thống kê là gì?">${esc(d.storyAct2 || '')}</textarea>
+              </div>
+              <div class="story-card">
+                <label>Hồi 3 · Mô hình ML &amp; Kịch bản Demo Streamlit</label>
+                <textarea data-wk="w4" data-field="storyAct3" placeholder="Giải thích R²/RMSE dễ hiểu &amp; ví dụ nào sẽ nhập trực tiếp lên app.py?">${esc(d.storyAct3 || '')}</textarea>
+              </div>
+              <div class="story-card">
+                <label>Hồi 4 · Kết luận &amp; Hành động đề xuất</label>
+                <textarea data-wk="w4" data-field="storyAct4" placeholder="Người nghe nên làm gì sau khi xem kết quả dự án của em?">${esc(d.storyAct4 || '')}</textarea>
+              </div>
+            </div>
+            <div class="ws-fields">
               <div class="field">
-                <label>Hàm / thư viện ngoài chương trình đã tự tìm hiểu qua doc</label>
-                <input type="text" data-wk="w3" data-field="extraTech" value="${esc(d.extraTech || '')}" placeholder="Ví dụ: plotly.express, st.cache_data, joblib..." />
+                <label>Kế hoạch tiếp tục phát triển / hoàn thiện dự án (Barem #17)</label>
+                <textarea data-wk="w4" data-field="futurePlan" placeholder="Ví dụ: Bổ sung thêm dữ liệu 2 năm gần nhất, thử mô hình mới, đưa Streamlit lên Cloud...">${esc(d.futurePlan || '')}</textarea>
+              </div>
+              <div class="field">
+                <label>Chuẩn bị trả lời câu hỏi phản biện BGK (xử lý dữ liệu &amp; hồi quy tuyến tính)</label>
+                <textarea data-wk="w4" data-field="defensePrep" placeholder="Ghi nhanh ý trả lời để không bị khớp khi BGK hỏi...">${esc(d.defensePrep || '')}</textarea>
               </div>
             </div>
           </div>`;
       }
       return `
         <div class="ws-box">
-          <div class="ws-box-title">🎤 Phiếu chuẩn bị Bảo vệ Tuần 4 (SPCK_Final)</div>
+          <div class="ws-box-title">🎓 Nhật ký Ngày Bảo vệ chính thức &amp; Tự đánh giá (Bài 14)</div>
           <div class="ws-fields">
             <div class="field">
-              <label>Tóm tắt Data Story 4 hồi (Vấn đề → Dữ liệu → Mô hình &amp; Demo → Hành động)</label>
-              <textarea data-wk="w4" data-field="dataStory" placeholder="Tóm tắt mạch kể chuyện trong Slide của em...">${esc(d.dataStory || '')}</textarea>
+              <label>Câu hỏi tương tác từ khán giả / BGK đã hỏi</label>
+              <textarea data-wk="w5" data-field="audienceQuestion" placeholder="Ghi lại câu hỏi ấn tượng nhất em nhận được...">${esc(d.audienceQuestion || '')}</textarea>
             </div>
             <div class="field">
-              <label>Chuẩn bị trả lời 3 câu phản biện BGK (Xử lý dữ liệu, Hồi quy tuyến tính, Câu hỏi nâng cao)</label>
-              <textarea data-wk="w4" data-field="defensePrep" placeholder="Ghi nhanh ý trả lời để không bị khớp khi BGK hỏi...">${esc(d.defensePrep || '')}</textarea>
+              <label>Góp ý từ Ban Giám Khảo</label>
+              <textarea data-wk="w5" data-field="bgkFeedback" placeholder="Điểm BGK khen &amp; điểm góp ý cần bổ sung...">${esc(d.bgkFeedback || '')}</textarea>
             </div>
             <div class="field">
-              <label>Tự đánh giá &amp; rút kinh nghiệm sau khi chạy thử / bảo vệ</label>
-              <input type="text" data-wk="w4" data-field="selfReflection" value="${esc(d.selfReflection || '')}" placeholder="Điểm làm tốt &amp; điểm cần cải thiện thêm..." />
+              <label>Tự đánh giá lại dự án của bản thân (Barem #14)</label>
+              <textarea data-wk="w5" data-field="selfReflection" placeholder="Điều em tự hào nhất và điều em sẽ làm tốt hơn ở dự án sau...">${esc(d.selfReflection || '')}</textarea>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn primary small" data-save-defense="1">☁️ Lưu tự đánh giá lên Drive</button>
             </div>
           </div>
         </div>`;
@@ -2387,6 +2941,25 @@ if st.button("Du doan"):
       const prog = calcProgress(S);
       container.innerHTML = visibleWeeks.map((wk) => {
         const wStat = prog.byWeek[wk.id];
+        const tiersHtml = wk.tiers ? `
+          <div class="tier-grid">
+            <div class="tier-card standard"><b>🟢 Mức Chuẩn (vừa sức)</b>${esc(wk.tiers.standard)}</div>
+            <div class="tier-card advanced"><b>🟣 Mức Nâng cao (chinh phục 5/5)</b>${esc(wk.tiers.advanced)}</div>
+          </div>` : '';
+
+        const stagesHtml = (wk.stages && wk.stages.length) ? `
+          <div class="stage-list">
+            ${wk.stages.map((stg) => `
+              <div class="stage-item">
+                <div class="stage-top">
+                  <span class="stage-time">${esc(stg.time)}</span>
+                  <span class="stage-title">${esc(stg.title)}</span>
+                </div>
+                <p class="stage-detail">${esc(stg.detail)}</p>
+                ${stg.snippet ? `<pre class="stage-snippet">${esc(stg.snippet)}</pre>` : ''}
+              </div>`).join('')}
+          </div>` : '';
+
         const tasksHtml = wk.tasks.map((task) => {
           const checked = !!(S.tasks && S.tasks[task.id]);
           return `
@@ -2396,12 +2969,40 @@ if st.button("Du doan"):
             </label>`;
         }).join('');
 
-        const pending = CLOUD.pendingFiles[wk.target] || [];
-        const pendingChips = pending.map((f, idx) =>
-          `<span class="file-chip">📄 ${esc(f.name)} (${Math.max(1, Math.round(f.size / 1024))} KB) <button type="button" data-rm-file="${wk.target}" data-idx="${idx}" style="border:0;background:transparent;color:var(--red);font-weight:800;padding:0">×</button></span>`
-        ).join('');
-        const subInfo = S.submissions && S.submissions[wk.target];
         const wkData = (S.weeks && S.weeks[wk.id]) || {};
+        let submitHtml = '';
+        if (wk.target) {
+          const pending = CLOUD.pendingFiles[wk.target] || [];
+          const pendingChips = pending.map((f, idx) =>
+            `<span class="file-chip">📄 ${esc(f.name)} (${Math.max(1, Math.round(f.size / 1024))} KB) <button type="button" data-rm-file="${wk.target}" data-idx="${idx}" style="border:0;background:transparent;color:var(--red);font-weight:800;padding:0">×</button></span>`
+          ).join('');
+          const subInfo = S.submissions && S.submissions[wk.target];
+          submitHtml = `
+            <div class="submit-box">
+              <div class="submit-head">
+                <b>📤 Nộp bài ${esc(wk.output)} về Drive</b>
+                <span class="pill ${subInfo ? 'ok' : 'muted'}">${subInfo ? ('Đã nộp · ' + esc(subInfo)) : 'Chưa nộp'}</span>
+              </div>
+              <div class="tiny">${esc(wk.uploadHint)} (tối đa 10 MB/tệp).</div>
+              <div class="file-input-wrap">
+                <input type="file" multiple accept="${esc(wk.accept)}" data-file-picker="${wk.target}" style="font-size:12px;max-width:100%" />
+              </div>
+              <div class="file-chip-list">${pendingChips}</div>
+              <div class="field" style="margin-top:8px">
+                <label>Link Google Drive / GitHub bổ sung (nếu file .csv &gt; 10 MB hoặc nộp link repo)</label>
+                <input type="url" data-wk="${wk.id}" data-field="links" value="${esc(wkData.links || '')}" placeholder="https://github.com/... hoặc link Drive" />
+              </div>
+              <div class="actions">
+                <button type="button" class="btn primary small" data-submit-week="${wk.target}" data-week-id="${wk.id}">📤 Nộp bài lên Drive</button>
+              </div>
+            </div>`;
+        }
+
+        const aiLogHtml = wk.id !== 'w5' ? `
+          <div class="ai-log-box">
+            <label for="aiLog-${wk.id}">🤖 Nhật ký dùng AI ${esc(wk.badge)} (đã hỏi gì &amp; tự hiểu/sửa lại gì?)</label>
+            <textarea id="aiLog-${wk.id}" data-ai-log="${wk.id}" placeholder="Ví dụ: Hỏi AI cách xử lý cột Date bị lỗi định dạng, đã đọc hiểu hàm pd.to_datetime(errors='coerce')...">${esc((S.aiLogs && S.aiLogs[wk.id]) || '')}</textarea>
+          </div>` : '';
 
         return `
           <article class="week-card" data-week-card="${wk.id}">
@@ -2415,38 +3016,20 @@ if st.button("Du doan"):
             </div>
             <div class="week-body">
               <div class="time-split">⏱️ <strong>Phân bổ 120 phút:</strong> ${esc(wk.timeSplit)}</div>
+              ${tiersHtml}
+              ${stagesHtml}
               <div class="task-list">${tasksHtml}</div>
 
               ${renderWeekWorkspaceFields(wk)}
 
               ${renderWeekPromptHtml(wk.id)}
 
-              <div class="ai-log-box">
-                <label for="aiLog-${wk.id}">🤖 Nhật ký dùng AI ${esc(wk.badge)} (đã hỏi gì &amp; tự hiểu/sửa lại gì?)</label>
-                <textarea id="aiLog-${wk.id}" data-ai-log="${wk.id}" placeholder="Ví dụ: Hỏi AI cách xử lý cột Date bị lỗi định dạng, đã đọc hiểu hàm pd.to_datetime(errors='coerce')...">${esc((S.aiLogs && S.aiLogs[wk.id]) || '')}</textarea>
-              </div>
+              ${aiLogHtml}
 
-              <div class="submit-box">
-                <div class="submit-head">
-                  <b>📤 Nộp bài ${esc(wk.output)} về Drive</b>
-                  <span class="pill ${subInfo ? 'ok' : 'muted'}">${subInfo ? ('Đã nộp · ' + esc(subInfo)) : 'Chưa nộp'}</span>
-                </div>
-                <div class="tiny">${esc(wk.uploadHint)} (tối đa 10 MB/tệp).</div>
-                <div class="file-input-wrap">
-                  <input type="file" multiple accept="${esc(wk.accept)}" data-file-picker="${wk.target}" style="font-size:12px;max-width:100%" />
-                </div>
-                <div class="file-chip-list">${pendingChips}</div>
-                <div class="field" style="margin-top:8px">
-                  <label>Link Google Drive / GitHub bổ sung (nếu file .csv &gt; 10 MB hoặc nộp link repo)</label>
-                  <input type="url" data-wk="${wk.id}" data-field="links" value="${esc(wkData.links || '')}" placeholder="https://github.com/... hoặc link Drive" />
-                </div>
-                <div class="actions">
-                  <button type="button" class="btn primary small" data-submit-week="${wk.target}" data-week-id="${wk.id}">📤 Nộp bài lên Drive</button>
-                </div>
-              </div>
+              ${submitHtml}
 
               <div class="week-footer">
-                <span class="tiny" style="font-weight:700">Đầu ra bắt buộc:</span>
+                <span class="tiny" style="font-weight:700">Đầu ra:</span>
                 <span class="output-tag">📦 ${esc(wk.output)}</span>
               </div>
             </div>
@@ -2461,10 +3044,10 @@ if st.button("Du doan"):
         return `
           <div class="inline-prompt-box">
             <div class="inline-prompt-head">
-              <span class="inline-prompt-title">🤖 Prompt AI Tuần 1 (tự cập nhật theo dữ liệu &amp; Problem Statement)</span>
+              <span class="inline-prompt-title">🤖 Prompt AI Bài 10 (chuẩn R-C-T-R · tự cập nhật theo 3 dataset &amp; đề tài)</span>
               <button type="button" class="btn outline small" id="w1PromptCopyBtn" data-copy-prompt="${curW1}">📋 Copy Prompt</button>
             </div>
-            <div class="inline-prompt-tabs" role="group" aria-label="Chọn Prompt Tuần 1">
+            <div class="inline-prompt-tabs" role="group" aria-label="Chọn Prompt Bài 10">
               <button type="button" class="inline-prompt-tab ${curW1 === 'p1a' ? 'active' : ''}" data-w1-prompt-tab="p1a">Hiểu dữ liệu &amp; Gợi ý câu hỏi</button>
               <button type="button" class="inline-prompt-tab ${curW1 === 'p1' ? 'active' : ''}" data-w1-prompt-tab="p1">Chốt Problem Statement &amp; App</button>
             </div>
@@ -2476,10 +3059,10 @@ if st.button("Du doan"):
         return `
           <div class="inline-prompt-box">
             <div class="inline-prompt-head">
-              <span class="inline-prompt-title">🤖 Prompt AI Tuần 3 (tự cập nhật theo chỉ số R², MSE &amp; biến X/y)</span>
+              <span class="inline-prompt-title">🤖 Prompt AI Bài 12 (chuẩn R-C-T-R · tự cập nhật theo R², MSE &amp; biến X/y)</span>
               <button type="button" class="btn outline small" id="w3PromptCopyBtn" data-copy-prompt="${curId}">📋 Copy Prompt</button>
             </div>
-            <div class="inline-prompt-tabs" role="group" aria-label="Chọn Prompt Tuần 3">
+            <div class="inline-prompt-tabs" role="group" aria-label="Chọn Prompt Bài 12">
               <button type="button" class="inline-prompt-tab ${curId === 'p3' ? 'active' : ''}" data-w3-prompt-tab="p3">Mô hình ML &amp; model.pkl</button>
               <button type="button" class="inline-prompt-tab ${curId === 'p4' ? 'active' : ''}" data-w3-prompt-tab="p4">Sửa lỗi &amp; Streamlit Doc</button>
             </div>
@@ -2487,8 +3070,9 @@ if st.button("Du doan"):
           </div>`;
       }
       const map = {
-        w2: { id: 'p2', title: 'Prompt AI Tuần 2 (tự ghép bước làm sạch & cột mới)' },
-        w4: { id: 'p5', title: 'Prompt AI Tuần 4 (tự ghép Data Story, phản biện & Barem)' }
+        w2: { id: 'p2', title: 'Prompt AI Bài 11 (chuẩn R-C-T-R · tự ghép bước làm sạch & cột mới)' },
+        w4: { id: 'p5', title: 'Prompt AI Bài 13 (chuẩn R-C-T-R · tự ghép Data Story 4 hồi & phản biện)' },
+        w5: { id: 'p6', title: 'Prompt AI Bài 14 (Luyện hỏi đáp nhanh & Tự đánh giá Barem #14)' }
       };
       const cfg = map[weekId];
       if (!cfg) return '';
@@ -2726,6 +3310,12 @@ if st.button("Du doan"):
       const restoreBtn = ev.target.closest('[data-restore-ver]');
       if (restoreBtn) {
         restoreVersionFromCloud(restoreBtn.dataset.restoreVer);
+        return;
+      }
+
+      const saveDefBtn = ev.target.closest('[data-save-defense]');
+      if (saveDefBtn) {
+        saveVersionToCloud();
       }
     });
 
@@ -2737,6 +3327,17 @@ if st.button("Du doan"):
           clearTimeout(CLOUD.autoLoadTimer);
           loadStudentFromCloud({ silent: false });
         }
+        return;
+      }
+      const dsRadio = ev.target.closest('input[data-chosen-ds]');
+      if (dsRadio) {
+        const picked = dsRadio.dataset.chosenDs;
+        S.weeks.w1.chosenDataset = picked;
+        document.querySelectorAll('[data-ds-row]').forEach((row) => {
+          row.classList.toggle('chosen', row.dataset.dsRow === picked);
+        });
+        saveLocal(true);
+        updateInlinePrompts();
         return;
       }
       const cb = ev.target.closest('input[data-task-id]');
@@ -2828,6 +3429,13 @@ if st.button("Du doan"):
     $('btnSaveTop').addEventListener('click', saveVersionToCloud);
     $('btnRefreshHistory').addEventListener('click', loadStudentFromCloud);
     $('btnCopyFolder').addEventListener('click', () => copyText(buildFolderTree(S), 'Đã sao chép cấu trúc thư mục!'));
+    $('btnCopyPeTemplate').addEventListener('click', () => copyText(
+      '[VAI TRÒ]\nHãy đóng vai gia sư Python & Data Science hướng dẫn học sinh THPT (khóa CSA).\n\n' +
+      '[BỐI CẢNH & DỮ LIỆU]\n- Đề tài: [Tên đề tài của em]\n- Dữ liệu / lỗi gặp phải: [Dán df.info(), df.head(5) hoặc nguyên traceback + 10 dòng code]\n\n' +
+      '[YÊU CẦU]\n1. [Việc cần AI làm thứ nhất]\n2. [Việc cần AI làm thứ hai]\n\n' +
+      '[RÀNG BUỘC]\n- Chỉ dùng thư viện đã học, giải thích từng dòng code dễ hiểu.\n- Không tự bịa số liệu chưa có trong dữ liệu của em.',
+      'Đã sao chép khung Prompt R-C-T-R trống!'
+    ));
     $('btnCopyReport').addEventListener('click', () => copyText(buildReportText(S), 'Đã sao chép báo cáo tiến độ!'));
     $('btnDownloadReport').addEventListener('click', () => {
       const text = buildReportText(S);
