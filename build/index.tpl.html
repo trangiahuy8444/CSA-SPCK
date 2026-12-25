@@ -720,7 +720,10 @@ if st.button("Du doan"):
   <script>
     const DEFAULT_CLOUD_API = 'https://script.google.com/macros/s/AKfycbyeTnhelO2GWvtt8yINon2g9JvnRHnwhhysrePtVVDsWriKDaerzikyfQl5mK5d9CqW/exec';
     const STORAGE_KEY = 'csa_spck_tracker_v2';
-    const MAX_FILE_BYTES = 10 * 1024 * 1024;
+    const MAX_FILE_MB = 30;
+    const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+    const MAX_TOTAL_UPLOAD_MB = 35;
+    const MAX_TOTAL_UPLOAD_BYTES = MAX_TOTAL_UPLOAD_MB * 1024 * 1024;
 
     /*PURE*/
     const WEEKS_DATA = [
@@ -1663,9 +1666,14 @@ if st.button("Du doan"):
       if (btn) { btn.disabled = true; btn.textContent = 'Đang tải lên Drive...'; }
       try {
         const encodedFiles = [];
+        let totalBytes = 0;
         for (let i = 0; i < pending.length; i++) {
           if (pending[i].size > MAX_FILE_BYTES) {
-            throw new Error('Tệp "' + pending[i].name + '" vượt quá 10 MB. Hãy nén nhỏ hoặc dán link!');
+            throw new Error('Tệp "' + pending[i].name + '" vượt quá ' + MAX_FILE_MB + ' MB. Hãy nén nhỏ hoặc dán link!');
+          }
+          totalBytes += pending[i].size;
+          if (totalBytes > MAX_TOTAL_UPLOAD_BYTES) {
+            throw new Error('Tổng dung lượng vượt quá ' + MAX_TOTAL_UPLOAD_MB + ' MB/lần nộp. Hãy nộp tách từng tệp, nén .zip hoặc dán link Drive!');
           }
           encodedFiles.push(await readFileAsBase64(pending[i]));
         }
@@ -1957,13 +1965,13 @@ if st.button("Du doan"):
                 <b>📤 Nộp bài ${esc(wk.output)} về Drive</b>
                 <span class="pill ${subInfo ? 'ok' : 'muted'}">${subInfo ? ('Đã nộp · ' + esc(subInfo)) : 'Chưa nộp'}</span>
               </div>
-              <div class="tiny">${esc(wk.uploadHint)} (tối đa 10 MB/tệp).</div>
+              <div class="tiny">${esc(wk.uploadHint)} (tối đa 30 MB/tệp, 35 MB/lần nộp).</div>
               <div class="file-input-wrap">
                 <input type="file" multiple accept="${esc(wk.accept)}" data-file-picker="${wk.target}" style="font-size:12px;max-width:100%" />
               </div>
               <div class="file-chip-list">${pendingChips}</div>
               <div class="field" style="margin-top:8px">
-                <label>Link Google Drive / GitHub bổ sung (nếu file .csv &gt; 10 MB hoặc nộp link repo)</label>
+                <label>Link Google Drive / GitHub bổ sung (nếu file .csv &gt; 30 MB hoặc nộp link repo)</label>
                 <input type="url" data-wk="${wk.id}" data-field="links" value="${esc(wkData.links || '')}" placeholder="https://github.com/... hoặc link Drive" />
               </div>
               <div class="actions">
@@ -2330,7 +2338,7 @@ if st.button("Du doan"):
         const valid = [];
         for (let i = 0; i < picked.length; i++) {
           if (picked[i].size > MAX_FILE_BYTES) {
-            showToast('Tệp "' + picked[i].name + '" > 10 MB! Hãy nén .zip hoặc dán link.');
+            showToast('Tệp "' + picked[i].name + '" > ' + MAX_FILE_MB + ' MB! Hãy nén .zip hoặc dán link.');
           } else {
             valid.push(picked[i]);
           }

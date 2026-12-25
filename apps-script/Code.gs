@@ -11,7 +11,10 @@ var REPORT_FOLDER_NAME = 'BaoCao_PhuHuynh';
 var SHEET_NAME = 'Tracking_Master';
 var REPORT_HEADER_ROW = 5;
 var REPORT_FIRST_DATA_ROW = 6;
-var MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB / file
+var MAX_UPLOAD_MB = 30;
+var MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024; // 30 MB / file
+var MAX_TOTAL_UPLOAD_MB = 35;
+var MAX_TOTAL_UPLOAD_BYTES = MAX_TOTAL_UPLOAD_MB * 1024 * 1024; // 35 MB / lần nộp (Base64 < 50 MB trần Apps Script)
 
 var HOSO_HEADERS = [
   'StudentKey', 'HoTen', 'TenDeTai', 'DiemBarem', 'LatestVersion', 'LatestStateFileId',
@@ -506,16 +509,24 @@ function handleSubmitWeek_(data) {
   if (!spec) return { ok: false, error: 'Mục nộp không hợp lệ: ' + target };
 
   var files = Array.isArray(data.files) ? data.files : [];
+  var totalApproxBytes = 0;
   for (var chk = 0; chk < files.length; chk++) {
     var fCheck = files[chk];
     if (!fCheck || !fCheck.base64 || !fCheck.name) continue;
     var approxBytes = Math.floor(String(fCheck.base64).length * 3 / 4);
+    totalApproxBytes += approxBytes;
     if (approxBytes > MAX_UPLOAD_BYTES) {
       return {
         ok: false,
-        error: 'Tệp "' + fCheck.name + '" vượt quá giới hạn 10 MB. Em hãy nén .zip hoặc dán link Google Drive / GitHub vào ô liên kết!'
+        error: 'Tệp "' + fCheck.name + '" vượt quá giới hạn ' + MAX_UPLOAD_MB + ' MB. Em hãy nén .zip hoặc dán link Google Drive / GitHub vào ô liên kết!'
       };
     }
+  }
+  if (totalApproxBytes > MAX_TOTAL_UPLOAD_BYTES) {
+    return {
+      ok: false,
+      error: 'Tổng dung lượng các tệp vượt quá ' + MAX_TOTAL_UPLOAD_MB + ' MB/lần nộp. Em hãy nộp tách thành nhiều lần, nén .zip hoặc dán link Google Drive / GitHub!'
+    };
   }
 
   var ss = SpreadsheetApp.openById(cfg.sheetId);
@@ -554,7 +565,7 @@ function handleSubmitWeek_(data) {
       if (bytes.length > MAX_UPLOAD_BYTES) {
         return {
           ok: false,
-          error: 'Tệp "' + item.name + '" vượt quá 10 MB. Em hãy nén nhỏ lại hoặc dán link Drive / GitHub!'
+          error: 'Tệp "' + item.name + '" vượt quá ' + MAX_UPLOAD_MB + ' MB. Em hãy nén nhỏ lại hoặc dán link Drive / GitHub!'
         };
       }
       var blob = Utilities.newBlob(bytes, item.mimeType || 'application/octet-stream', safeName);

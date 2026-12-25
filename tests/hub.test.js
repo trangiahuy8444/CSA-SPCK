@@ -21,6 +21,9 @@ const gsCtx = vm.createContext({
 vm.runInContext(gsCode, gsCtx);
 
 assert.ok(!gsCode.includes('.setContent('), 'Code.gs không dùng setContent để ghi đè file');
+assert.strictEqual(gsCtx.MAX_UPLOAD_BYTES, 30 * 1024 * 1024, 'Code.gs đặt giới hạn upload 30 MB/tệp');
+assert.strictEqual(gsCtx.MAX_TOTAL_UPLOAD_BYTES, 35 * 1024 * 1024, 'Code.gs đặt tổng giới hạn upload 35 MB/lần nộp');
+assert.ok(indexHtml.includes('MAX_FILE_MB = 30') && !indexHtml.includes('tối đa 10 MB/tệp'), 'Trang học sinh cập nhật giới hạn 30 MB/tệp');
 assert.ok(gsCode.includes("ROOT_FOLDER_NAME = 'CSA_SPCK_Submissions'"), 'Code.gs dùng thư mục CSA_SPCK_Submissions');
 assert.ok(gsCode.includes("TARGET_ROOT_FOLDER_ID = '17QLUqcmsLwJ1stkDYEU4sQl1X6H-nr8G'"), 'Code.gs trỏ đúng folder lớp trên Drive');
 assert.ok(gsCode.includes("SUBMISSIONS_FOLDER_NAME = 'Sản phẩm cuối khóa'"), 'Code.gs điều hướng bài vào thư mục Sản phẩm cuối khóa');
